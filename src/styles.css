@@ -1,7 +1,10 @@
 @import "tailwindcss";
-/* Only the weights in use: 400 (body) and 600 (headings, `font-semibold`) */
+/* Sans UI/headings: 400 + 600. Blog prose: Literata 400, true italic, 700 for <strong>. */
 @import "@fontsource/plus-jakarta-sans/latin-400.css";
 @import "@fontsource/plus-jakarta-sans/latin-600.css";
+@import "@fontsource/literata/latin-400.css";
+@import "@fontsource/literata/latin-400-italic.css";
+@import "@fontsource/literata/latin-700.css";
 
 @custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
 
@@ -9,6 +12,7 @@
   --font-sans:
     "Plus Jakarta Sans", "Inter", "Segoe UI", system-ui, -apple-system,
     BlinkMacSystemFont, sans-serif;
+  --font-serif: "Literata", Georgia, "Times New Roman", serif;
   --font-mono:
     ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
 
@@ -256,10 +260,28 @@ html:active-view-transition .site-header > div {
     color: rgb(var(--foreground));
   }
 
+  /* Blog prose. Literata at 18/19/20px with a 38rem measure: ~42 CPL on a
+     phone, ~68 on tablet, ~65 on desktop. The width is in rem, not ch: `ch`
+     is the width of "0" (11.6px at 20px), about 24% wider than the average
+     English glyph (9.3px), so `65ch` would actually set ~80 characters. */
   .mdx-content {
-    color: rgb(var(--foreground));
+    max-width: 38rem;
+    font-family: var(--font-serif);
     font-size: 1.125rem;
-    line-height: 1.8;
+    line-height: 1.7;
+    color: rgb(var(--foreground) / 0.75);
+  }
+
+  @media (min-width: 40rem) {
+    .mdx-content {
+      font-size: 1.1875rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .mdx-content {
+      font-size: 1.25rem;
+    }
   }
 
   .mdx-content h2,
@@ -270,35 +292,41 @@ html:active-view-transition .site-header > div {
 
   .mdx-content p,
   .mdx-content ul,
-  .mdx-content li,
   .mdx-content ol {
-    margin-bottom: 1rem;
-    margin-top: 1rem;
-    color: rgb(var(--foreground) / 0.7) !important;
-    font-size: 1.175rem;
-    line-height: 1.6;
+    margin-block: 1.5em;
+  }
+
+  /* Base injects 1rem/1.65 on p/li; prose sizing has to be explicit. */
+  .mdx-content p,
+  .mdx-content li {
+    font-size: inherit;
+    line-height: inherit;
+    color: rgb(var(--foreground) / 0.75);
   }
 
   .mdx-content ul {
     list-style-type: disc;
-    padding-left: 2rem;
+    padding-left: 1.5em;
   }
 
   .mdx-content ol {
     list-style-type: decimal;
-    padding-left: 2rem;
+    padding-left: 1.5em;
   }
 
-  .mdx-content li {
-    margin-bottom: 0.5rem;
+  .mdx-content li + li {
+    margin-top: 0.35em;
+  }
+
+  .mdx-content li > p {
+    margin-block: 0.5em;
   }
 
   .mdx-content ul ul,
   .mdx-content ol ol,
   .mdx-content ul ol,
   .mdx-content ol ul {
-    margin-top: 0.5rem;
-    margin-bottom: 0.5rem;
+    margin-block: 0.5em;
   }
 
   .mdx-content pre {
@@ -326,6 +354,14 @@ html:active-view-transition .site-header > div {
     color: rgb(var(--foreground));
   }
 
+  .mdx-content :not(pre) > code {
+    padding: 0.15em 0.35em;
+    border-radius: var(--radius-xs);
+    background: rgb(var(--foreground) / 0.08);
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+  }
+
   .mdx-content pre :where(code) {
     color: inherit;
   }
@@ -338,27 +374,24 @@ html:active-view-transition .site-header > div {
     color: rgb(var(--foreground));
     text-decoration: underline;
     text-decoration-color: rgb(var(--foreground) / 0.5);
+    text-underline-offset: 0.15em;
   }
 
   .mdx-content blockquote {
-    border-left: 2px solid rgb(var(--foreground) / 0.8);
-    padding-left: 1.5rem;
-    margin-left: 0;
-    margin-right: 0;
-    color: rgb(var(--foreground) / 0.8);
-    font-style: italic;
-    background: rgb(7, 90, 224) / 0.7 !important;
-    padding: 1rem 1rem 1rem 1.5rem;
     margin: 2rem 0;
+    padding: 0.25rem 0 0.25rem 1.5rem;
+    border-left: 2px solid rgb(var(--foreground) / 0.25);
+    color: rgb(var(--foreground) / 0.75);
+    font-style: italic;
   }
 
   .mdx-content blockquote > p {
-    margin: 0.5rem 0;
+    margin-block: 0.5em;
   }
 
   .mdx-content blockquote blockquote {
     margin-left: 1rem;
-    border-left-color: rgb(7, 90, 224 / 0.6);
+    border-left-color: rgb(var(--foreground) / 0.15);
   }
 }
 
@@ -379,6 +412,25 @@ html:active-view-transition .site-header > div {
     font-size: 1.125rem;
     line-height: 1.65;
     color: rgb(var(--foreground) / 0.75);
+  }
+
+  /* Blog detail excerpt: same Literata scale as the prose */
+  .prose-lead {
+    font-family: var(--font-serif);
+    font-size: 1.125rem;
+    line-height: 1.7;
+  }
+
+  @media (min-width: 40rem) {
+    .prose-lead {
+      font-size: 1.1875rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .prose-lead {
+      font-size: 1.25rem;
+    }
   }
 
   /* Title + text of a list item (project, post, experience) */

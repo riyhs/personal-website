@@ -16,15 +16,18 @@
 
 ## Typography
 
-- Font import: `Plus Jakarta Sans` from `@fontsource/plus-jakarta-sans`, weights 400 and 600 only (the only two in use).
-- `--font-sans` is defined in `src/styles.css` and used as main family.
+- Sans import: `Plus Jakarta Sans` from `@fontsource/plus-jakarta-sans`, weights 400 and 600 (UI, headings, lead, meta).
+- Serif import: `Literata` from `@fontsource/literata`, weights 400, 400 italic and 700 (blog prose only).
+- `--font-sans` and `--font-serif` are defined in `src/styles.css`; `--font-sans` is the main UI family.
 - Type tokens in `@theme`:
   - `--text-md: 1rem`
   - `--text-lg: 1.618rem`
   - `--text-xl: 2.618rem`
   - `--text-hero: 4.236rem`
-- Headings use the same sans family as body copy.
+- Headings stay on Plus Jakarta Sans; the contrast between sans headings and Literata prose is intentional.
 - Default heading styles use `font-semibold` and `letter-spacing: -0.02em`.
+- Blog prose (`.mdx-content`): Literata 400, 18px phone / 19px tablet / 20px desktop, line-height 1.7, max width 38rem, body text at 75% foreground alpha. Measured ~42/68/65 characters per full line; contrast 10.6:1 dark and 9.2:1 light.
+- Blog detail excerpt uses `.prose-lead` at the same Literata scale as the prose, so the intro reads as part of the article body.
 
 ## Color And Theme Tokens
 
@@ -67,7 +70,7 @@
 - Hovering also bends the grid. The lines are drawn on a canvas and resampled through a radial pull toward the cursor — a mass on a rubber sheet, not a perspective trick. Pull peaks at `BEND_STRENGTH` and decays as `e^-(r/R)^2` with `R = BEND_RADIUS`, so the sheet is flat again three radii out and the rest of the grid never drifts. The tint is drawn as the quad between the hovered cell's four bent corners, so it bends with the grid instead of drifting off it. `src/lib/grid.ts` holds the field and the line positions, both unit-tested.
 - Content sits in `Section` blocks: `.dashed-rule` top border with `+` crosshair marks, mono label, optional "see all" link.
 - Lists are rows with dashed dividers, no cards: projects (thumbnail + text), posts (date column + title), experience (period column + details), stack/skills (label column + items).
-- Blog detail prose is capped at `max-w-3xl` inside the column.
+- Blog detail uses one centred column: header, rule and prose share a 40.5rem container (38rem text + 2 x 20px padding), so the title and body have the same left/right axis. The text measure stays near 65 characters on desktop.
 
 ## Motion
 

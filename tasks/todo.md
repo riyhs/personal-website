@@ -4,6 +4,18 @@
 
 ## ACTIVE
 
+Branch: `feat/blog-serif-font-body` — Literata as blog body face
+
+- [x] 1. Research reading settings: Baymard / Butterick / WCAG + computed styles from 10 tech/design blogs
+- [x] 2. Measure Literata latin woff2, x-height, average glyph width; derive size/leading/measure per breakpoint
+- [x] 3. Install `@fontsource/literata`; add `--font-serif`; restyle `.mdx-content` (18/19/20px, 1.7, 38rem, 0.75 alpha) and `.prose-lead` excerpt
+- [x] 4. Verify tsc, 40 tests, prod build; Chromium 390/768/1440 dark + light; contrast 10.6:1 / 9.2:1; no overflow
+- [x] 5. Centre the whole blog detail column (header, rule, prose) at 40.5rem; 608px text measure on every breakpoint
+- [x] 6. User preview on Tailscale `:3210`, then commit
+- [x] 7. Merge to main and push
+
+## ACTIVE
+
 Branch: `fix/navbar-blur-delay-dissapear` — mobile navbar blur delay after navigation
 
 - [x] 1. Reproduce in mobile Chromium: `site-header` snapshot captured the bar mid-close and stayed for 400ms

@@ -118,15 +118,17 @@ function BlogDetailPage() {
         }
         title={post.frontmatter.title}
         lead={post.frontmatter.excerpt}
+        leadClassName="prose-lead"
+        narrow
       >
         <p className="mt-6 font-mono text-xs text-[rgb(var(--foreground)/0.6)]">
           {post.frontmatter.tags.map((tag) => `#${tag}`).join('  ')}
         </p>
       </PageHeader>
 
-      <div className="mx-auto w-full max-w-4xl px-5">
+      <div className="mx-auto w-full max-w-[40.5rem] px-5">
         <div className="dashed-rule animate-fade-in pt-4 [animation-delay:200ms]">
-          <div className="mdx-content max-w-3xl">
+          <div className="mdx-content">
             <Suspense>
               <Content />
             </Suspense>
