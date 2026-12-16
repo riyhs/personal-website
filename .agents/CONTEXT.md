@@ -5,12 +5,12 @@
 **Name:** personal-website | **Stack:** TanStack Start + React 19 + Tailwind v4 | **Repo:** riyaldi.dev
 
 ## State
-**Status:** Blog prose Literata shipped on main (`0485b8a`). New reading-color pass in progress on `feat/blog-serif-font-body`. Theme swap 750ms is the parent commit (`813e2fe`).
-**Branch:** feat/blog-serif-font-body | **Worktree:** personal-website
+**Status:** Blog prose Literata + off-white reading copy shipped on main (`06456b9`). Theme swap 750ms is the parent commit (`813e2fe`).
+**Branch:** main | **Worktree:** personal-website
 **Last completed:** Blog body switched to Literata (400 + true italic + 700) with a measured reading scale: 18px phone / 19px tablet / 20px desktop, line-height 1.7, 38rem measure (~42/68/65 CPL). Reading copy now uses off-white `--reading-foreground` (222 221 222 dark / 38 38 40 light = 88% foreground, 14.4/14.5:1) instead of 75% foreground; headings/links stay full, labels stay 60%. Applied to blog prose, excerpt, `.lead-text`, `.item-text`, blockquote and reading list copy. The whole blog detail column (header, rule, prose) is 40.5rem centred; excerpt uses `.prose-lead` at the Literata scale. Paragraph rhythm, lists, inline code, links and blockquote normalised.
 **Verified:** tsc; 40 unit tests; prod build; Chromium 390/768/1440 in dark + light; Firefox 390; Literata loaded (400/italic/700); reading copy computed `rgb(222, 221, 222)` dark / `rgb(38, 38, 40)` light, contrast 14.4:1 / 14.5:1; no horizontal overflow; headings stay Plus Jakarta Sans; header/h1/lead/rule/prose all measure 608px and share x=416 at 1440px.
-**In progress:** Reading-copy color trial on `feat/blog-serif-font-body`; preview on Tailscale.
-**Next:** User review, then commit. Backlog: remark-mdx-frontmatter 6, web-vitals/rehype-highlight/remark-gfm removal (unused), TS 7 later, untrack `package-lock.json` (npm leftover from `.cta.json`, repo uses pnpm)
+**In progress:** —
+**Next:** Backlog: remark-mdx-frontmatter 6, web-vitals/rehype-highlight/remark-gfm removal (unused), TS 7 later, untrack `package-lock.json` (npm leftover from `.cta.json`, repo uses pnpm)
 
 ## Blockers
 None.
