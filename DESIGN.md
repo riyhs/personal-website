@@ -26,8 +26,9 @@
   - `--text-hero: 4.236rem`
 - Headings stay on Plus Jakarta Sans; the contrast between sans headings and Literata prose is intentional.
 - Default heading styles use `font-semibold` and `letter-spacing: -0.02em`.
-- Blog prose (`.mdx-content`): Literata 400, 18px phone / 19px tablet / 20px desktop, line-height 1.7, max width 38rem, body text at 75% foreground alpha. Measured ~42/68/65 characters per full line; contrast 10.6:1 dark and 9.2:1 light.
+- Blog prose (`.mdx-content`): Literata 400, 18px phone / 19px tablet / 20px desktop, line-height 1.7, max width 38rem, body text via `--reading-foreground` (222 221 222 dark / 38 38 40 light). Measured ~42/68/65 characters per full line; contrast 14.4:1 dark and 14.5:1 light.
 - Blog detail excerpt uses `.prose-lead` at the same Literata scale as the prose, so the intro reads as part of the article body.
+- Reading copy uses `--reading-foreground` (88% foreground, off-white): blog prose, excerpt, `.lead-text`, `.item-text`, blockquotes and descriptive list copy. Headings and links stay at full foreground; labels and meta stay at 60%. The off-white target matches Medium's dark body (#e5e5e5 on #171717, 14.2:1) and Material's 87%-opacity high-emphasis text (14.2:1).
 
 ## Color And Theme Tokens
 
@@ -37,6 +38,7 @@
 - Semantic tokens used in CSS:
   - `--background`
   - `--foreground`
+  - `--reading-foreground`
   - `--card`
   - `--card-foreground`
   - `--popover`
@@ -56,7 +58,7 @@
   - `--ring`
 - Body background includes a subtle radial glow via `--glow-soft`.
 - Light theme is live: header sun/moon toggle (`useTheme`), choice stored in `localStorage['riyaldi.theme']`.
-- Opacity tokens put alpha inside `rgb()`: `text-[rgb(var(--foreground)/0.6)]` labels, `/0.75` body.
+- Opacity tokens put alpha inside `rgb()`: `text-[rgb(var(--foreground)/0.6)]` labels, `/0.75` secondary links. Reading copy uses the solid `--reading-foreground` token.
 - Monospace (`--font-mono`, system stack) is used for meta: `.mono-label`, dates, stack lines, colophon.
 
 ## Layout

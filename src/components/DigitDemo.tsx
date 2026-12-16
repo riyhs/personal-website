@@ -236,7 +236,7 @@ export function DigitDemo() {
         <span className="mono-label text-[0.65rem]">Runs in your browser</span>
       </div>
 
-      <p className="mt-4 max-w-2xl text-[rgb(var(--foreground)/0.75)]">
+      <p className="mt-4 max-w-2xl text-[rgb(var(--reading-foreground))]">
         Draw a digit 0–9. The capstone CNN runs on the same 20,954 weights here,
         with no API call and no upload. The saved model scored 97.89% on the
         capstone test split.

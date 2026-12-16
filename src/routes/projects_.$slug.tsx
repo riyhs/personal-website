@@ -130,7 +130,7 @@ function ProjectDetailPage() {
             <h2 className="mono-label">Highlights</h2>
             <ul className="mt-6 list-disc space-y-2 pl-5">
               {project.highlights.map((item) => (
-                <li key={item} className="text-[rgb(var(--foreground)/0.75)]">{item}</li>
+                <li key={item} className="text-[rgb(var(--reading-foreground))]">{item}</li>
               ))}
             </ul>
           </section>

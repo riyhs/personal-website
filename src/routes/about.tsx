@@ -92,7 +92,7 @@ function AboutPage() {
                 <p className="item-text mt-3">{experience.summary}</p>
                 <ul className="mt-4 list-disc space-y-2 pl-5">
                   {experience.impact.map((item) => (
-                    <li key={item} className="text-[rgb(var(--foreground)/0.75)]">{item}</li>
+                    <li key={item} className="text-[rgb(var(--reading-foreground))]">{item}</li>
                   ))}
                 </ul>
               </div>

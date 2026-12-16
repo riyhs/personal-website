@@ -4,6 +4,15 @@
 
 ## ACTIVE
 
+Branch: `feat/blog-serif-font-body` — off-white reading copy
+
+- [x] 1. Add `--reading-foreground` (222 221 222 dark / 38 38 40 light = 88% foreground, ~14.4/14.5:1)
+- [x] 2. Apply to blog prose, excerpt, `.lead-text`, `.item-text`, blockquote and reading list copy; keep labels 60%, headings full
+- [x] 3. Verify tsc, tests, prod build; Chromium dark + light; contrast and symmetry unchanged
+- [ ] 4. User preview over Tailscale, then commit
+
+## DONE — Literata as blog body face
+
 Branch: `feat/blog-serif-font-body` — Literata as blog body face
 
 - [x] 1. Research reading settings: Baymard / Butterick / WCAG + computed styles from 10 tech/design blogs

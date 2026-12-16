@@ -5,12 +5,12 @@
 **Name:** personal-website | **Stack:** TanStack Start + React 19 + Tailwind v4 | **Repo:** riyaldi.dev
 
 ## State
-**Status:** Blog prose Literata shipped on main (merged from `feat/blog-serif-font-body`). Theme swap 750ms is the parent commit (`813e2fe`).
-**Branch:** main | **Worktree:** personal-website
-**Last completed:** Blog body switched to Literata (400 + true italic + 700) with a measured reading scale: 18px phone / 19px tablet / 20px desktop, line-height 1.7, 38rem measure (~42/68/65 CPL), body text at 0.75 foreground alpha. The whole blog detail column (header, rule, prose) is now 40.5rem centred, so title and body share one axis; the old 4xl header left the 38rem prose with a 288px dead zone on the right. The excerpt uses `.prose-lead` at the same Literata scale as body copy. Paragraph rhythm, lists, inline code, links and blockquote normalised; the invalid blue blockquote background was removed.
-**Verified:** tsc; 40 unit tests; prod build; Chromium 390/768/1440 in dark + light; Firefox 390; Literata loaded (400/italic/700); body contrast 10.6:1 dark / 9.2:1 light (AAA); no horizontal overflow; headings stay Plus Jakarta Sans; header/h1/lead/rule/prose all measure 608px and share x=416 at 1440px.
-**In progress:** —
-**Next:** Backlog: remark-mdx-frontmatter 6, web-vitals/rehype-highlight/remark-gfm removal (unused), TS 7 later, untrack `package-lock.json` (npm leftover from `.cta.json`, repo uses pnpm)
+**Status:** Blog prose Literata shipped on main (`0485b8a`). New reading-color pass in progress on `feat/blog-serif-font-body`. Theme swap 750ms is the parent commit (`813e2fe`).
+**Branch:** feat/blog-serif-font-body | **Worktree:** personal-website
+**Last completed:** Blog body switched to Literata (400 + true italic + 700) with a measured reading scale: 18px phone / 19px tablet / 20px desktop, line-height 1.7, 38rem measure (~42/68/65 CPL). Reading copy now uses off-white `--reading-foreground` (222 221 222 dark / 38 38 40 light = 88% foreground, 14.4/14.5:1) instead of 75% foreground; headings/links stay full, labels stay 60%. Applied to blog prose, excerpt, `.lead-text`, `.item-text`, blockquote and reading list copy. The whole blog detail column (header, rule, prose) is 40.5rem centred; excerpt uses `.prose-lead` at the Literata scale. Paragraph rhythm, lists, inline code, links and blockquote normalised.
+**Verified:** tsc; 40 unit tests; prod build; Chromium 390/768/1440 in dark + light; Firefox 390; Literata loaded (400/italic/700); reading copy computed `rgb(222, 221, 222)` dark / `rgb(38, 38, 40)` light, contrast 14.4:1 / 14.5:1; no horizontal overflow; headings stay Plus Jakarta Sans; header/h1/lead/rule/prose all measure 608px and share x=416 at 1440px.
+**In progress:** Reading-copy color trial on `feat/blog-serif-font-body`; preview on Tailscale.
+**Next:** User review, then commit. Backlog: remark-mdx-frontmatter 6, web-vitals/rehype-highlight/remark-gfm removal (unused), TS 7 later, untrack `package-lock.json` (npm leftover from `.cta.json`, repo uses pnpm)
 
 ## Blockers
 None.
@@ -63,6 +63,7 @@ None.
 | 2026-10-28 | Bend is a Gaussian pull (`e^-(r/R)^2`), not `1/r²` | A 1/r² pull decays as 1/r once multiplied by distance, so the whole viewport slid toward the cursor. Gaussian is flat by three radii out |
 | 2026-10-28 | Theme swap blends 250ms via a fixed `body::before` backdrop | Canvas-propagated backgrounds never transition, so the solid backdrop lives on a viewport-sized fixed layer. `--glow-soft` had to be dropped from `body`: the layout wrapper used to cover it, so removing that opaque background exposed it and the dark page turned grey. Animating the full-height wrapper instead cost p95 33ms |
 | 2026-10-28 | Colour transitions only on elements that set their own colour | Children that merely inherit end up retargeting the animated parent every frame: 0 cancels after narrowing the list vs hundreds before, and the fade stopped overshooting (last end 271ms vs 795ms) |
+| 2026-12-16 | Reading copy uses off-white `--reading-foreground` (222 221 222 dark / 38 38 40 light), not 75% alpha | 75% felt gray; target is ~14.4:1, matching Medium (#e5e5e5 on #171717, 14.2:1) and Material 87% high-emphasis (14.2:1). Headings/links stay full, labels 60%. Applied to blog prose, excerpt, lead, item-text, blockquote, reading lists |
 | 2026-10-28 | Dropped `will-change: opacity` from the trail cells | 32 permanently promoted layers for a fade that only runs on hover. Measured neutral (p95 16.8ms either way), so the smaller cost wins |
 | 2026-10-29 | Run the Bangkit CNN in the browser (Option A) | No server or API surface; the 83,816 B weight file is fetched only when the demo nears the viewport |
 | 2026-10-29 | Pin weights to `AritmaPlay/aritmaplay-ml-api` `model/model.h5` blob `417f9d3…` (sha256 `0d7f329…`) | User asked for that exact file; `scripts/export-digit-model.py` refuses any other checksum |

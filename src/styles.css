@@ -99,6 +99,8 @@ html:active-view-transition .site-header > div {
   font-size: 16px;
   --background: 15 12 18;
   --foreground: 250 250 250;
+  /* Off-white reading copy: 88% foreground over background (~14.4:1). */
+  --reading-foreground: 222 221 222;
   --card: 15 15 18;
   --card-foreground: 244 244 245;
   --popover: 9 9 11;
@@ -134,6 +136,8 @@ html:active-view-transition .site-header > div {
   color-scheme: light;
   --background: 250 250 250;
   --foreground: 9 9 11;
+  /* Reading copy in light mode (~14.5:1), matched to dark mode. */
+  --reading-foreground: 38 38 40;
   --card: 244 244 245;
   --card-foreground: 15 15 18;
   --popover: 250 250 250;
@@ -269,7 +273,7 @@ html:active-view-transition .site-header > div {
     font-family: var(--font-serif);
     font-size: 1.125rem;
     line-height: 1.7;
-    color: rgb(var(--foreground) / 0.75);
+    color: rgb(var(--reading-foreground));
   }
 
   @media (min-width: 40rem) {
@@ -301,7 +305,7 @@ html:active-view-transition .site-header > div {
   .mdx-content li {
     font-size: inherit;
     line-height: inherit;
-    color: rgb(var(--foreground) / 0.75);
+    color: rgb(var(--reading-foreground));
   }
 
   .mdx-content ul {
@@ -381,7 +385,7 @@ html:active-view-transition .site-header > div {
     margin: 2rem 0;
     padding: 0.25rem 0 0.25rem 1.5rem;
     border-left: 2px solid rgb(var(--foreground) / 0.25);
-    color: rgb(var(--foreground) / 0.75);
+    color: rgb(var(--reading-foreground));
     font-style: italic;
   }
 
@@ -411,7 +415,7 @@ html:active-view-transition .site-header > div {
     max-width: 42rem;
     font-size: 1.125rem;
     line-height: 1.65;
-    color: rgb(var(--foreground) / 0.75);
+    color: rgb(var(--reading-foreground));
   }
 
   /* Blog detail excerpt: same Literata scale as the prose */
@@ -445,7 +449,7 @@ html:active-view-transition .site-header > div {
   .item-text {
     font-size: 1rem;
     line-height: 1.65;
-    color: rgb(var(--foreground) / 0.75);
+    color: rgb(var(--reading-foreground));
   }
 
   /* Faint drafting grid, faded out toward the bottom */
