@@ -76,26 +76,25 @@
 
 ## Motion
 
-- Root wraps children in `MotionConfig reducedMotion="user"`.
-- Route changes are view transitions (`defaultViewTransition: true` in `src/router.tsx`). The root cross-fades in 150ms `--ease-out`; a project thumbnail (home, /projects) and its case-study hero share `view-transition-name: project-shot-<slug>` (`projectShotTransition()` in `src/data/projects.ts`), so the image morphs over 400ms, both ways. The hero sits outside the case-study fade-up, since a fading target would morph into nothing. Under `prefers-reduced-motion: reduce` the transition animations are off. While a transition runs, the header bar (`.site-header > div`, the element with `backdrop-filter`) is its own snapshot stacked above the rest (`z-index: 1` on its group), so the morph passes under the bar. The spec copies a captured element's `backdrop-filter` onto its `::view-transition-group`, so the bar stays blurred during the transition (Chrome verified; Firefox copies it too per `ViewTransition.cpp`). The name is applied only during a transition, because a named element is always a backdrop root. Browsers without View Transitions get an instant swap.
+- No Motion/Framer runtime ships in the app bundle: `motion` is not imported by app code. Mobile menu reveal, header icon swaps and DigitDemo bars are CSS transitions; `GridBackdrop` handles reduced motion via `matchMedia`.
+- Route changes are view transitions (`defaultViewTransition: true` in `src/router.tsx`). The root cross-fades in 150ms `--ease-out`, and named groups (project thumbnail morphs and the live header snapshot) run 400ms. The named `root` selector is more specific than `*`, so `src/styles.css` keeps the root rule at 150ms regardless of order (measured in Chromium and Firefox). A project thumbnail (home, /projects) and its case-study hero share `view-transition-name: project-shot-<slug>` (`projectShotTransition()` in `src/data/projects.ts`), so the image morphs over 400ms both ways. The hero sits outside any entrance. Under `prefers-reduced-motion: reduce` the transition animations are off. While a transition runs, the header bar (`.site-header-bar`, the element with `backdrop-filter`) gets its own snapshot stacked above the rest (`z-index: 1` on its group), so the morph passes under the bar. The spec copies a captured element's `backdrop-filter` onto its `::view-transition-group`, so the bar stays blurred during the transition (Chrome verified; Firefox copies it too per `ViewTransition.cpp`). The name is applied only during a transition, because a named element is always a backdrop root. Browsers without View Transitions get an instant swap.
+- Route changes own page-change motion: `Section`, case-study body and blog prose have no mount entrance. The only page entrance is the home hero's first-load rise (`animate-fade-up`: opacity + `translateY(16px)`, 450ms `--ease-out`; `animate-fade-in` fallback under reduced motion), gated in `PageHeader` so it runs once on the first client mount and never on later navigations, including back to home. Animations are CSS in `@theme` in `src/styles.css` so SSR content paints without waiting for JS.
 - Shared animation tokens in `src/styles.css` `@theme`:
-  - `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)` — strong ease-out for UI entrances.
+  - `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)` — strong ease-out for UI entrances/exits and hover transitions.
   - `--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)` — strong ease-in-out for on-screen movement.
-  - `--default-transition-timing-function: var(--ease-out)` — every Tailwind `transition-*` utility inherits the repo curve instead of Tailwind's weaker default, so hovers match the entrance motion.
+  - `--default-transition-timing-function: var(--ease-out)` — every Tailwind `transition-*` utility inherits the repo curve instead of Tailwind's weaker default.
 - Theme swaps blend over 750ms `ease` (250ms read as a flash; raised to 750ms at user request). The backdrop, header bar, footer, rules and text all ease together.
   - The backdrop is a fixed, viewport-sized `body::before` layer (solid colour, no glow). A background propagated to the viewport canvas cannot be transitioned, and animating a full-height wrapper instead measured p95 33ms.
   - `body` no longer paints `--glow-soft`: it was never visible (the layout wrapper's opaque background covered it), and once that wrapper went transparent the glow washed the dark background grey.
   - `color` transitions go only on elements that set their own colour (`h1-h4`, `p`, `li`, `.mono-label`, `.lead-text`, `.item-text`). Adding them to inheriting children makes each child retarget its parent's moving value every frame — hundreds of cancelled transitions and a fade that overshoots its duration.
+  - The hero grid canvas blends `--foreground` lines and `--grid-hover` tint over the same 750ms `ease` (`GridBackdrop`'s cubic-bezier solver), so the canvas doesn't snap while the DOM blends.
   - Measured: 202 transitions, 0 cancels, median ~240ms, p50/p95 frame gap 17ms.
+- Header mobile menu: presence is managed in `Header` (`isOpen`, `isMounted`, `isShown`). The bar lays out at the menu's natural height as soon as the menu mounts; while mounted its `clip-path` starts at `inset(0 0 calc(100% - 73px) 0)` (top row visible) and transitions to `inset(-130px)` over 200ms `--ease-out` (the negative final inset keeps the outward box-shadow unclipped), while `.site-header-menu` fades opacity 0→1. No layout property animates. The menu stays mounted for the 200ms exit except on nav-link clicks, which unmount synchronously so the view transition captures the closed 73px bar. Under reduced motion the clip is off and only the opacity fades.
+- Header icon swaps: Menu↔X and Moon↔Sun are both mounted and cross-fade with a 90° rotate over 150ms `--ease-out` (`.nav-icon*`, `.theme-icon*`); reduced motion keeps the opacity cross-fade and drops the rotation. Icon buttons (theme toggle, social links) use the shared `active:scale-[0.97]` press feedback and 150ms transition.
+- The grid bend's smoothing is frame-rate independent: the per-frame `EASE` 0.18 is normalised to 16.67ms (`1 - (1 - 0.18)^(dt / 16.67)`, `dt` clamped to 50ms), so 120Hz displays and dropped frames keep the same feel. The rAF loop stops at rest once the well has settled, no trail cell is live and no theme colour tween is running.
+- DigitDemo probability bars: the fill is full-width with `transform: scaleX(var(--probability))`, `transform-origin: left`, and `transition: transform 200ms var(--ease-out), background-color 200ms var(--ease-out)`. `@starting-style` grows the bars from zero on first mount; later predictions tween between values. Reduced motion turns the transition off (bars appear at final width).
 - Never stack `transition-colors transition-shadow transition-transform` — each sets `transition-property` and the last one wins, silently leaving colours and shadow with no transition. Use `transition` (Tailwind v4's full list includes colour, shadow, transform and scale; not layout).
-- Entrance animations are CSS, defined in `@theme` in `src/styles.css` so they run on first paint (no JS, no SSR `opacity: 0`):
-  - `animate-fade-up` — opacity + `translateY(32px)`, 600ms `--ease-out`. Used by `PageHeader`, case-study body.
-  - `animate-fade-in` — opacity only, 600ms. Used by `Section`, blog body; also the reduced-motion fallback via `motion-reduce:`.
-  - Stagger with `[animation-delay:100ms]`.
-- `src/lib/animation.ts` keeps only `EASE_OUT` / `EASE_IN_OUT` for the Motion (`motion/react`) mobile menu. The menu uses `LazyMotion strict` + `m.div`; the animation features (~18 KB gz) are a separate chunk (`src/lib/motionFeatures.ts`) fetched after hydration, not part of the entry bundle.
 - Never gate content visibility on `whileInView` (Firefox left sections stuck at opacity 0 after back navigation).
-- Header mobile menu uses `AnimatePresence` animating `height` + `opacity`, 200ms `EASE_OUT`.
-- Mobile menu link block staggers in with `opacity` + `y: -20`, 300ms `EASE_OUT`.
 - `Button` base class uses `transition duration-150` (colour + shadow + `active:scale-[0.97]`), so hover and press both ease on the repo curve.
 
 ## Components
@@ -104,15 +103,15 @@
   - `Button`
   - `getButtonClasses()`
 - `src/components/PageHeader.tsx`
-  - page intro: grid backdrop, mono label (accepts nodes, e.g. back link), h1, lead, children
+  - page intro: grid backdrop, mono label (accepts nodes, e.g. back link), h1, lead, children. Home passes `entrance`; the rise is gated to the first client mount so route changes never replay it.
 - `src/components/GridBackdrop.tsx`
-  - hero grid + hover trail; owns the pointer listener, the bend field and the canvas. Grid maths in `src/lib/grid.ts` (`cellFromPoint` / `cellPosition` / `bendPoint` / line positions), all mirroring the grid's `background-position: center top`. The canvas reproduces the CSS grid line for line, so the static `background-image` stays only as the pre-hydration paint and is dropped via `data-canvas` once drawing starts. Lines outside three bend radii are stroked as plain two-point segments; everything goes into one path with one `stroke()`, which is what keeps a software canvas at 60fps. The loop stops when the well has settled and no cell is still ramping or fading (measured 0 rAF/s at rest), so a lit cell under a resting cursor costs nothing. Under `prefers-reduced-motion: reduce` there is no bend and no trail: the grid stays flat and only the hovered cell is lit.
+  - hero grid + hover trail; owns the pointer listener, the bend field and the canvas. Grid maths in `src/lib/grid.ts` (`cellFromPoint` / `cellPosition` / `bendPoint` / line positions), all mirroring the grid's `background-position: center top`. The canvas reproduces the CSS grid line for line, so the static `background-image` stays only as the pre-hydration paint and is dropped via `data-canvas` once drawing starts. Lines outside three bend radii are stroked as plain two-point segments; everything goes into one path with one `stroke()`, which is what keeps a software canvas at 60fps. Time-based bend smoothing and theme-colour tweens run on the same rAF loop; the loop stops when the well has settled, no cell is ramping/fading and no colour tween is live (measured 0 rAF/s at rest). Under `prefers-reduced-motion: reduce` there is no bend and no trail: the grid stays flat and only the hovered cell is lit.
 - `src/components/Section.tsx`
-  - dashed-rule section with mono label and optional link
+  - dashed-rule section with mono label and optional link; no entrance animation (the route view transition owns page changes)
 - `src/components/DigitDemo.tsx`
-  - Bangkit case-study canvas demo. Pointer drawing, whole-canvas 48x48 grayscale downscale, and the exported CNN forward pass in `src/lib/digitModel.ts`; the 83,816-byte weight file loads only when the section is within 200px of the viewport. Ten softmax probabilities render as bars, with clear and retry states.
+  - Bangkit case-study canvas demo. Pointer drawing, whole-canvas 48x48 grayscale downscale, and the exported CNN forward pass in `src/lib/digitModel.ts`; the 83,816-byte weight file loads only when the section is within 200px of the viewport. Ten softmax probabilities render as `.probability-bar` fills that grow and retween with `transform: scaleX()`, with clear and retry states.
 - `src/components/Header.tsx`
-  - sticky navigation with `/logo.svg` mark, mobile menu, theme toggle
+  - sticky navigation with `/logo.svg` mark, CSS clip-path mobile menu, icon crossfades, and press feedback on icon buttons
 - `src/components/Footer.tsx`
   - availability line, colophon grid (build SHA/date, deploy, source, typeface, llms.txt/index.md, stack), nav, contact
 - `src/components/NotFound.tsx`
@@ -156,7 +155,6 @@
 ## Source Files
 
 - `src/styles.css`
-- `src/lib/animation.ts`
 - `src/lib/digitModel.ts`
 - `src/lib/digitInput.ts`
 - `src/routes/__root.tsx`

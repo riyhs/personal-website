@@ -4,6 +4,19 @@
 
 ## ACTIVE
 
+Branch: `feat/uiux` — motion audit implementation + missed opportunities
+
+- [x] 1. Remove per-route entrances from `PageHeader`/`Section`/project body/blog prose; view transition owns nav; home hero first-load rise only (450ms, 16px)
+- [x] 2. Replace Motion mobile menu height animation with CSS clip-path reveal + opacity; keep synchronous nav-click unmount; remove Motion runtime imports/LazyMotion chunk/MotionConfig
+- [x] 3. Time-base grid bend smoothing; blend canvas theme colours over 750ms ease
+- [x] 4. Verify view-transition root/named durations (root 150ms, named 400ms both before and after; audit cascade suspicion did not reproduce, kept original CSS)
+- [x] 5. Add icon-button press feedback; 150ms Menu↔X and Moon↔Sun crossfade/rotate
+- [x] 6. DigitDemo probability bars scaleX grow/retween with `@starting-style`
+- [x] 7. Verify tsc, 40 tests, prod build, Chromium + Firefox, reduced motion; update `DESIGN.md` and `.agents/CONTEXT.md`
+- [ ] 8. User review on Tailscale :6666 (fallback :6677); then commit on `feat/uiux` only if approved
+
+## ACTIVE
+
 Branch: `feat/blog-serif-font-body` — off-white reading copy
 
 - [x] 1. Add `--reading-foreground` (222 221 222 dark / 38 38 40 light = 88% foreground, ~14.4/14.5:1)
@@ -82,7 +95,7 @@ Goal: hovering a 48px cell of the hero grid tints **only that cell** green. Ever
   - Gaussian pull `e^-(r/R)^2`, R=150, strength 0.4; flat again three radii out
   - loop stops at rest (0 rAF/s), one path + one stroke, two-point segments outside the bend radius
   - verified: 8/8 canvas checks, 24/24 unit tests, p95 ~20ms during a sweep, reduced motion flat with no trail, no console errors
-- [ ] 11. Audit follow-ups left for user decision: 600ms page entrance on every nav; DESIGN.md claims a mobile-menu link stagger that doesn't exist; menu animates `height` (layout)
+- [x] 11. Audit follow-ups left for user decision: 600ms page entrance on every nav; DESIGN.md claims a mobile-menu link stagger that doesn't exist; menu animates `height` (layout) — implemented on `feat/uiux` 2026-12-18
 
 Outcome: 32 tint layers of 48x48 moved with `transform` inside `.grid-backdrop`, so they inherit the bottom-fade mask (green delta 29 on the top row -> 3 on the bottom row). Trail of 13 cells after a 13-cell sweep, 27 after a full-width sweep, capped at the 32-cell pool. Cost ~+600 B gz total. Cell-change handler 22.5us (no layout read per move). Frame gaps p50 16.7ms / p95 16.8ms, no long tasks.
 

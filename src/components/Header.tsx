@@ -1,12 +1,11 @@
 import { Link, useRouterState } from '@tanstack/react-router'
-import { AnimatePresence, LazyMotion, m } from 'motion/react'
 import {
   Menu,
   Moon,
   Sun,
   X
 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { useTheme } from './ThemeProvider'
 import { Button } from './ui/button'
@@ -14,7 +13,6 @@ import { GithubIcon } from './ui/GithubIcon'
 import { LinkedinIcon } from './ui/LinkedinIcon'
 import { TwitterIcon } from './ui/TwitterIcon'
 import { cn } from '../lib/utils'
-import { EASE_OUT } from '../lib/animation'
 
 const primaryLinks = [
   { label: 'Home', href: '/' },
@@ -41,17 +39,17 @@ const socials = [
   },
 ]
 
-// Motion's animation features (~18 KB gzipped) only matter once the mobile menu opens, so
-// they load as their own chunk after hydration instead of sitting in the entry bundle
-const loadMotionFeatures = () => import('../lib/motionFeatures').then((mod) => mod.default)
+// Keep the menu mounted through its 200ms CSS exit; navigation clicks skip it so the
+// router captures the closed 73px bar for the view transition.
+const MENU_ANIMATION_MS = 200
 
 const iconButtonClasses =
-  'rounded-full border border-[rgb(var(--foreground)/0.1)] bg-[rgb(var(--foreground)/0.05)] p-2 text-[rgb(var(--foreground)/0.8)] transition-colors hover:bg-[rgb(var(--foreground)/0.15)]'
+  'rounded-full border border-[rgb(var(--foreground)/0.1)] bg-[rgb(var(--foreground)/0.05)] p-2 text-[rgb(var(--foreground)/0.8)] transition duration-150 hover:bg-[rgb(var(--foreground)/0.15)] active:scale-[0.97]'
 
 function ThemeToggle() {
   const { isDark, toggleTheme } = useTheme()
 
-  // Icons switch via the `light:` CSS variant so they match the pre-hydration theme script
+  // Both icons stay mounted and cross-fade via CSS so the swap matches the theme change
   return (
     <button
       type="button"
@@ -60,26 +58,79 @@ function ThemeToggle() {
       aria-pressed={isDark}
       className={iconButtonClasses}
     >
-      <Moon size={16} className="light:hidden" aria-hidden />
-      <Sun size={16} className="hidden light:block" aria-hidden />
+      <span className="relative block h-4 w-4" aria-hidden="true">
+        <Moon size={16} className="theme-icon theme-icon-moon" />
+        <Sun size={16} className="theme-icon theme-icon-sun" />
+      </span>
     </button>
   )
 }
 
 export default function Header() {
   const [isOpen, setIsOpen] = useState(false)
-  // A nav-link click has to collapse the bar before the router captures the view
-  // transition, or the tall open-menu bar is frozen in the `site-header` snapshot
-  const [skipExit, setSkipExit] = useState(false)
+  const [isMounted, setIsMounted] = useState(false)
+  const [isShown, setIsShown] = useState(false)
+  const closeTimerRef = useRef<number | null>(null)
   const activePath = useRouterState({ select: (state) => state.location.pathname })
+
+  const clearCloseTimer = () => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current)
+      closeTimerRef.current = null
+    }
+  }
+
+  const openMenu = () => {
+    clearCloseTimer()
+    setIsOpen(true)
+    setIsShown(false)
+    setIsMounted(true)
+  }
+
+  // A nav-link click collapses the bar before the router captures the view transition,
+  // or the tall open-menu bar is frozen in the `site-header` snapshot. Other closes keep
+  // the menu mounted for the 200ms CSS exit.
+  const closeMenu = (immediate = false) => {
+    clearCloseTimer()
+    setIsOpen(false)
+    setIsShown(false)
+    if (immediate) {
+      setIsMounted(false)
+      return
+    }
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null
+      setIsMounted(false)
+    }, MENU_ANIMATION_MS)
+  }
+
+  useEffect(() => {
+    if (!isMounted || !isOpen) return
+    // Two frames: the first paints the closed clip, the second starts its transition.
+    let inner = 0
+    const outer = window.requestAnimationFrame(() => {
+      inner = window.requestAnimationFrame(() => setIsShown(true))
+    })
+    return () => {
+      window.cancelAnimationFrame(outer)
+      window.cancelAnimationFrame(inner)
+    }
+  }, [isMounted, isOpen])
+
   useEffect(() => {
     if (!isOpen) return
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsOpen(false)
+      if (e.key === 'Escape') closeMenu()
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [isOpen])
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current)
+    }
+  }, [])
 
 
   const renderLinks = (variant: 'desktop' | 'mobile') => (
@@ -96,10 +147,7 @@ export default function Header() {
           <li key={link.href}>
             <Link
               to={link.href}
-              onClick={() => {
-                setSkipExit(true)
-                setIsOpen(false)
-              }}
+              onClick={() => closeMenu(true)}
               className={cn(
                 'px-2 py-1 text-[rgb(var(--foreground)/0.75)] transition-colors hover:text-[rgb(var(--foreground))] focus-visible:outline-none',
                 isActive && 'text-[rgb(var(--foreground))]',
@@ -115,7 +163,11 @@ export default function Header() {
 
   return (
     <header className="site-header sticky top-0 z-50 h-[73px]">
-      <div className="absolute inset-x-0 top-0 w-full backdrop-blur-sm bg-[rgb(var(--background))]/55 border-b border-[rgb(var(--foreground)/0.1)] shadow-[var(--shadow-soft)]">
+      <div
+        className="site-header-bar absolute inset-x-0 top-0 w-full backdrop-blur-sm bg-[rgb(var(--background))]/55 border-b border-[rgb(var(--foreground)/0.1)] shadow-[var(--shadow-soft)]"
+        data-menu-mounted={isMounted ? 'true' : undefined}
+        data-menu-shown={isMounted && isShown ? 'true' : undefined}
+      >
         <div className="mx-auto flex max-w-4xl items-center justify-between px-5 py-4 text-sm">
           <Link to="/" className="flex items-center gap-3" aria-label="Riyaldi home">
             <img src="/logo.svg" alt="" width={40} height={40} className="h-10 w-10 rounded-xl" />
@@ -152,49 +204,39 @@ export default function Header() {
               aria-expanded={isOpen}
               aria-controls="mobile-navigation"
               onClick={() => {
-                setSkipExit(false)
-                setIsOpen(!isOpen)
+                if (isOpen) closeMenu()
+                else openMenu()
               }}
             >
-              {isOpen ? <X size={20} /> : <Menu size={20} />}
+              <span className="relative block h-5 w-5" aria-hidden="true">
+                <Menu size={20} className="nav-icon nav-icon-menu" />
+                <X size={20} className="nav-icon nav-icon-close" />
+              </span>
             </Button>
           </div>
         </div>
 
-        <LazyMotion features={loadMotionFeatures} strict>
-          {!skipExit && (
-            <AnimatePresence>
-              {isOpen && (
-                <m.div
-                  id="mobile-navigation"
-                  className="overflow-hidden lg:hidden"
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: 'auto', opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.2, ease: EASE_OUT }}
-                >
-                  <div className="mx-auto max-w-4xl pt-2 pb-8 space-y-6 px-5">
-                    {renderLinks('mobile')}
-                    <div className="flex justify-center gap-4 pt-2">
-                      {socials.map((social) => (
-                        <a
-                          key={social.href}
-                          href={social.href}
-                          target="_blank"
-                          rel="noreferrer"
-                          aria-label={social.label}
-                          className={iconButtonClasses}
-                        >
-                          <social.icon size={16} />
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-                </m.div>
-              )}
-            </AnimatePresence>
-          )}
-        </LazyMotion>
+        {isMounted && (
+          <div id="mobile-navigation" className="site-header-menu overflow-hidden lg:hidden">
+            <div className="mx-auto max-w-4xl pt-2 pb-8 space-y-6 px-5">
+              {renderLinks('mobile')}
+              <div className="flex justify-center gap-4 pt-2">
+                {socials.map((social) => (
+                  <a
+                    key={social.href}
+                    href={social.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={social.label}
+                    className={iconButtonClasses}
+                  >
+                    <social.icon size={16} />
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </header>
   )

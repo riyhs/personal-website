@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { PointerEvent as ReactPointerEvent } from 'react'
+import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react'
 
 import { createDigitInput } from '../lib/digitInput'
 import { loadDigitWeights, predictDigit } from '../lib/digitModel'
@@ -299,12 +299,12 @@ export function DigitDemo() {
                   >
                     <div
                       className={cn(
-                        'h-full rounded-full',
+                        'probability-bar h-full rounded-full',
                         digit === topDigit
                           ? 'bg-[rgb(var(--grid-hover))]'
                           : 'bg-[rgb(var(--foreground)/0.3)]',
                       )}
-                      style={{ width: `${probability * 100}%` }}
+                      style={{ '--probability': probability } as CSSProperties}
                     />
                   </div>
                   <span className="text-right font-mono text-xs tabular-nums text-[rgb(var(--foreground)/0.6)]">

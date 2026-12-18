@@ -1,6 +1,11 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 
 import { GridBackdrop } from './GridBackdrop'
+import { cn } from '../lib/utils'
+
+// Set after the first PageHeader mounts on the client, so only the initial page gets the
+// hero rise. Later route changes are covered by the router's view transition.
+let hasMountedHeader = false
 
 interface PageHeaderProps {
   label: ReactNode
@@ -8,6 +13,8 @@ interface PageHeaderProps {
   lead?: string
   leadClassName?: string
   children?: ReactNode
+  // Hero rise on the very first page mount only; route changes use the view transition
+  entrance?: boolean
   // One-time touch intro on the grid, used by the home page only
   introRipple?: boolean
   // Blog detail shares one centred axis: 38rem prose + 2 x 20px padding
@@ -21,16 +28,25 @@ export function PageHeader({
   lead,
   leadClassName,
   children,
+  entrance,
   introRipple,
   narrow,
 }: PageHeaderProps) {
+  const [playEntrance] = useState(() => Boolean(entrance) && !hasMountedHeader)
+  useEffect(() => {
+    hasMountedHeader = true
+  }, [])
   const maxWidth = narrow ? 'max-w-[40.5rem]' : 'max-w-4xl'
   const leadClasses = leadClassName ? `lead-text mt-6 ${leadClassName}` : 'lead-text mt-6'
 
   return (
     <GridBackdrop introRipple={introRipple}>
       <header
-        className={`relative mx-auto w-full ${maxWidth} px-5 pt-16 pb-14 motion-safe:animate-fade-up motion-reduce:animate-fade-in sm:pt-20`}
+        className={cn(
+          'relative mx-auto w-full px-5 pt-16 pb-14 sm:pt-20',
+          maxWidth,
+          playEntrance && 'motion-safe:animate-fade-up motion-reduce:animate-fade-in',
+        )}
       >
         <p className="mono-label">{label}</p>
         <h1 className="mt-4 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">

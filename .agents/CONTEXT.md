@@ -5,12 +5,12 @@
 **Name:** personal-website | **Stack:** TanStack Start + React 19 + Tailwind v4 | **Repo:** riyaldi.dev
 
 ## State
-**Status:** Blog prose Literata + off-white reading copy shipped on main (`06456b9`). Theme swap 750ms is the parent commit (`813e2fe`).
-**Branch:** main | **Worktree:** personal-website
-**Last completed:** Blog body switched to Literata (400 + true italic + 700) with a measured reading scale: 18px phone / 19px tablet / 20px desktop, line-height 1.7, 38rem measure (~42/68/65 CPL). Reading copy now uses off-white `--reading-foreground` (222 221 222 dark / 38 38 40 light = 88% foreground, 14.4/14.5:1) instead of 75% foreground; headings/links stay full, labels stay 60%. Applied to blog prose, excerpt, `.lead-text`, `.item-text`, blockquote and reading list copy. The whole blog detail column (header, rule, prose) is 40.5rem centred; excerpt uses `.prose-lead` at the Literata scale. Paragraph rhythm, lists, inline code, links and blockquote normalised.
-**Verified:** tsc; 40 unit tests; prod build; Chromium 390/768/1440 in dark + light; Firefox 390; Literata loaded (400/italic/700); reading copy computed `rgb(222, 221, 222)` dark / `rgb(38, 38, 40)` light, contrast 14.4:1 / 14.5:1; no horizontal overflow; headings stay Plus Jakarta Sans; header/h1/lead/rule/prose all measure 608px and share x=416 at 1440px.
+**Status:** Motion audit findings 1–6 + missed opportunities implemented on `feat/uiux` (uncommitted; previewing on Tailscale :6666 and safe fallback :6677).
+**Branch:** feat/uiux | **Worktree:** personal-website
+**Last completed:** Removed the stacked route/page entrances so the router view transition owns navigation; home keeps one first-load hero rise (450ms, 16px, gated to first client render). Replaced the Motion mobile menu with a CSS clip-path reveal (natural-height bar, 200ms, no height animation, synchronous unmount on nav clicks) and removed Motion runtime imports/LazyMotion chunk/MotionConfig. Added 150ms opacity+rotate header icon swaps, icon-button press feedback, DigitDemo `scaleX` bar transitions with `@starting-style`, time-based grid bend smoothing, canvas theme-colour tween matching the 750ms `ease` DOM blend. Updated `DESIGN.md`. The audit's view-transition cascade suspicion did not reproduce: HEAD already had root 150ms / named 400ms in Chromium and Firefox, so no cascade change was kept.
+**Verified:** tsc; 40 unit tests; prod build; Chromium 390/768/1440 + reduced-motion context; Firefox 390/1280; home first-load has entrance and later client nav (including back home) does not; project/blog prose readable immediately with opacity 1; mobile menu clip-path reveals/collapses, retargets on mid-close reopen, unmounts synchronously on nav-link click; view-transition computed root 0.15s / named 0.4s in Chromium and Firefox; canvas foreground tween sampled 255 -> 137 -> 20 -> final over 750ms; DigitDemo bars sampled scaleX 0 -> 0.34 -> 0.60 -> 0.78 -> 0.99; preview HTTP 200 on `http://100.102.71.54:6666` (browser blocks port 6666 by default; fallback `:6677`) and MagicDNS `http://johor.ison-mintaka.ts.net:6677`.
 **In progress:** —
-**Next:** Backlog: remark-mdx-frontmatter 6, web-vitals/rehype-highlight/remark-gfm removal (unused), TS 7 later, untrack `package-lock.json` (npm leftover from `.cta.json`, repo uses pnpm)
+**Next:** User review on Tailscale; commit on `feat/uiux` only when approved (no merge). Backlog: `motion` dependency now unused in `package.json`; remark-mdx-frontmatter 6, web-vitals/rehype-highlight/remark-gfm removal (unused), TS 7 later, untrack `package-lock.json`.
 
 ## Blockers
 None.
@@ -18,7 +18,7 @@ None.
 ## Active worktrees
 | Name | Path | Status |
 |------|------|--------|
-| feat/bangkit-digit-demo | ./ | uncommitted digit demo |
+| feat/uiux | ./ | uncommitted motion audit implementation; preview on :6666/:6677 |
 
 ## Key decisions
 | Date | Decision | Why |
@@ -77,6 +77,12 @@ None.
 | 2026-12-15 | Blog prose: Literata 18/19/20px, line-height 1.7, 38rem measure, body text at 0.75 alpha | Serif body needs a narrower measure than the old 768px sans column; 38rem gives ~65 CPL at 20px (avg glyph 9.34px). `65ch` would be ~80 CPL because Literata's `0` is 24% wider than its average glyph. 0.75 alpha measures 10.6:1 dark / 9.2:1 light, both AAA |
 | 2026-10-29 | Theme swap duration 500ms -> 750ms, `ease` curve unchanged | `ease` does ~80% of the change by half the stated time, so 500ms read as ~250ms. Tried an 800ms ease-in-out, but the user chose the original curve with only a longer duration |
 | 2026-10-29 | Mobile menu closes instantly on nav-link clicks (`skipExit`); X keeps the 200ms exit | The router captures view transitions after loaders (~150ms), while Motion's 200ms menu close was still running; the `site-header` snapshot froze the partly-open bar for 400ms. Settling it in the click handler makes the captured bar 73px without losing the X animation |
+| 2026-12-18 | Route view transition owns page changes; only home hero has a 450ms/16px rise on first client mount | 600ms PageHeader/Section entrances stacked with every view transition and delayed project/blog copy to 600–800ms; at capture time `animation-fill-mode: both` left the new snapshot at opacity 0 |
+| 2026-12-18 | Removed Motion runtime; mobile menu uses CSS `clip-path` (natural-height bar, 200ms) + opacity with `Header` presence state | `height: auto` animated layout every frame; no per-route entrance meant MotionConfig/lazy chunk were no longer needed. `clip-path` final inset is negative (`-130px`) so the outward box-shadow stays unclipped |
+| 2026-12-18 | Grid bend smoothing is time-based (`1 - (1 - 0.18)^(dt / 16.67)`, dt clamped 50ms) | Fixed per-frame `EASE` moved twice as fast at 120Hz and lagged under load |
+| 2026-12-18 | Canvas grid tokens tween over 750ms `ease` on theme change | Canvas `MutationObserver` snapped `--foreground`/`--grid-hover` while DOM colours blended over 750ms |
+| 2026-12-18 | View-transition durations left unchanged: root 150ms, named groups 400ms | The audit suspected `::view-transition-group(*)` was overriding root to 400ms, but HEAD measured 150ms root in Chromium and Firefox (`root` named selector outranks `*`); corrected the comment/docs rather than keeping a no-op fix |
+| 2026-12-18 | Header icon swaps use 150ms opacity+rotate; icon buttons share `active:scale-[0.97]`; DigitDemo bars use `transform: scaleX()` + `@starting-style` | Keeps trigger feedback consistent with `Button` and avoids binary icon snaps / layout width animation; reduced motion keeps fades, drops rotation and bar tweens |
 
 ---
-_Updated: 2026-10-29
+_Updated: 2026-12-18

@@ -5,7 +5,6 @@ import {
   ScriptOnce,
   createRootRoute,
 } from "@tanstack/react-router";
-import { MotionConfig } from "motion/react";
 import { type ReactNode } from "react";
 // Same files the @font-face rules in styles.css load, so the preload and the CSS share one
 // hashed URL and one download
@@ -103,9 +102,7 @@ function RootDocument({ children }: { children: ReactNode }) {
       </head>
       <body suppressHydrationWarning>
         <ScriptOnce>{`(function(){try{var t=localStorage.getItem('riyaldi.theme')||'dark';var r=t==='auto'?(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark'):t;document.documentElement.classList.add(r);document.documentElement.dataset.theme=r;document.documentElement.style.colorScheme=r}catch(e){}})()`}</ScriptOnce>
-        <ThemeProvider>
-          <MotionConfig reducedMotion="user">{children}</MotionConfig>
-        </ThemeProvider>
+        <ThemeProvider>{children}</ThemeProvider>
         <AppDevtools />
         <Scripts />
       </body>

@@ -112,6 +112,7 @@ describe('Header', () => {
     fireEvent.click(aboutLinks[aboutLinks.length - 1])
 
     expect(screen.queryByRole('button', { name: /close navigation menu/i })).toBeNull()
+    expect(container.querySelector('#mobile-navigation')).toBeNull()
   })
 
   it('closes mobile menu when Escape key is pressed', () => {

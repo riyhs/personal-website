@@ -17,6 +17,54 @@ import {
   verticalLines,
 } from '../lib/grid'
 
+type Rgb = [number, number, number]
+
+interface ColourTween {
+  from: Rgb
+  to: Rgb
+  start: number
+}
+
+// Matches the theme colour transitions in styles.css (750ms ease).
+const THEME_FADE_MS = 750
+
+const parseRgb = (value: string): Rgb | null => {
+  const parts = value.trim().split(/[\s,]+/).map(Number)
+  if (parts.length < 3 || !parts.slice(0, 3).every(Number.isFinite)) return null
+  return [parts[0], parts[1], parts[2]]
+}
+
+const sameRgb = (a: Rgb, b: Rgb) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2]
+
+// A cubic-bezier coordinate for parameter u.
+const curve = (p1: number, p2: number, u: number) =>
+  3 * (1 - u) ** 2 * u * p1 + 3 * (1 - u) * u ** 2 * p2 + u ** 3
+
+// CSS `ease` is cubic-bezier(0.25, 0.1, 0.25, 1): solve x(u) = t, then return y(u).
+const easeCss = (t: number) => {
+  if (t <= 0) return 0
+  if (t >= 1) return 1
+  let low = 0
+  let high = 1
+  for (let i = 0; i < 12; i += 1) {
+    const mid = (low + high) / 2
+    if (curve(0.25, 0.25, mid) < t) low = mid
+    else high = mid
+  }
+  return curve(0.1, 1, (low + high) / 2)
+}
+
+const colourAt = (tween: ColourTween, now: number): Rgb => {
+  const progress = Math.min(1, Math.max(0, (now - tween.start) / THEME_FADE_MS))
+  if (progress >= 1) return tween.to
+  const mix = easeCss(progress)
+  return [
+    Math.round(tween.from[0] + (tween.to[0] - tween.from[0]) * mix),
+    Math.round(tween.from[1] + (tween.to[1] - tween.from[1]) * mix),
+    Math.round(tween.from[2] + (tween.to[2] - tween.from[2]) * mix),
+  ]
+}
+
 interface GridBackdropProps {
   children: ReactNode
   // Play the one-time touch intro (see `playRipple`)
@@ -61,9 +109,10 @@ interface Well {
 // covers both. Past it the ring overwrites the oldest, most faded cell.
 const POOL_SIZE = 40
 
-// How far the well moves toward the cursor each frame. The grid lags a touch behind the
-// pointer, which is what makes it read as something bending rather than jumping.
+// How far the well moves toward the cursor per 60Hz frame. Time-based below so 120Hz
+// displays and dropped frames move at the same speed instead of changing the feel.
 const EASE = 0.18
+const FRAME_MS = 1000 / 60
 
 // Distance between samples along a grid line. 6px is well under the ~150px bend radius, so
 // the curve stays smooth, and short enough that a 1280x384 backdrop is ~3.7k points.
@@ -89,7 +138,7 @@ const RIPPLE_STEP_MS = 110
 const RIPPLE_FADE_MS = 700
 // How long the grid stays pressed before the well eases back out
 const RIPPLE_PRESS_MS = 280
-// Starts while the 600ms hero entrance is still settling, so the grid answers right away
+// Starts while the 450ms hero entrance is still settling, so the grid answers right away
 const INTRO_DELAY_MS = 400
 const INTRO_KEY = 'riyaldi.gridIntro'
 
@@ -124,18 +173,57 @@ export function GridBackdrop({ children, introRipple = false }: GridBackdropProp
   const introTimerRef = useRef(0)
   const releaseTimerRef = useRef(0)
   const reduceRef = useRef(false)
-  const strokeRef = useRef('rgba(255, 255, 255, 0.05)')
-  const tintRef = useRef('74, 222, 128')
+  const lastFrameRef = useRef(0)
+  const strokeTweenRef = useRef<ColourTween>({
+    from: [255, 255, 255],
+    to: [255, 255, 255],
+    start: -THEME_FADE_MS,
+  })
+  const tintTweenRef = useRef<ColourTween>({
+    from: [74, 222, 128],
+    to: [74, 222, 128],
+    start: -THEME_FADE_MS,
+  })
 
-  const readColours = () => {
-    const styles = getComputedStyle(document.documentElement)
-    const [r, g, b] = styles.getPropertyValue('--foreground').trim().split(/[\s,]+/).map(Number)
-    if (Number.isFinite(r) && Number.isFinite(g) && Number.isFinite(b)) {
-      strokeRef.current = `rgba(${r}, ${g}, ${b}, 0.05)`
-    }
-    const tint = styles.getPropertyValue('--grid-hover').trim()
-    if (tint) tintRef.current = tint.split(/[\s,]+/).join(', ')
+  const retarget = (tween: ColourTween, next: Rgb, now: number) => {
+    if (sameRgb(tween.to, next)) return
+    tween.from = colourAt(tween, now)
+    tween.to = next
+    tween.start = now
   }
+
+  // `animate` blends from the current value over the same 750ms ease as the DOM tokens.
+  const readColours = (animate = false) => {
+    const styles = getComputedStyle(document.documentElement)
+    const now = performance.now()
+    const stroke = parseRgb(styles.getPropertyValue('--foreground'))
+    const tint = parseRgb(styles.getPropertyValue('--grid-hover'))
+
+    if (stroke) {
+      if (animate) {
+        retarget(strokeTweenRef.current, stroke, now)
+      } else {
+        strokeTweenRef.current.from = stroke
+        strokeTweenRef.current.to = stroke
+        strokeTweenRef.current.start = now - THEME_FADE_MS
+      }
+    }
+    if (tint) {
+      if (animate) {
+        retarget(tintTweenRef.current, tint, now)
+      } else {
+        tintTweenRef.current.from = tint
+        tintTweenRef.current.to = tint
+        tintTweenRef.current.start = now - THEME_FADE_MS
+      }
+    }
+
+    if (animate) start()
+  }
+
+  const hasLiveColours = (now: number) =>
+    strokeTweenRef.current.start + THEME_FADE_MS > now ||
+    tintTweenRef.current.start + THEME_FADE_MS > now
 
   const sizeCanvas = () => {
     const canvas = canvasRef.current
@@ -172,7 +260,7 @@ export function GridBackdrop({ children, introRipple = false }: GridBackdropProp
     return Math.max(0, eased * Math.min(1, fade))
   }
 
-  const drawCells = (ctx: CanvasRenderingContext2D, now: number) => {
+  const drawCells = (ctx: CanvasRenderingContext2D, now: number, tint: string) => {
     const { width } = sizeRef.current
     const { x: cx, y: cy, strength } = wellRef.current
     for (let index = 0; index < POOL_SIZE; index += 1) {
@@ -198,7 +286,7 @@ export function GridBackdrop({ children, introRipple = false }: GridBackdropProp
         ctx.lineTo(corners[corner].x, corners[corner].y)
       }
       ctx.closePath()
-      ctx.fillStyle = `rgba(${tintRef.current}, ${TINT_ALPHA * alpha})`
+      ctx.fillStyle = `rgba(${tint}, ${TINT_ALPHA * alpha})`
       ctx.fill()
     }
   }
@@ -225,8 +313,9 @@ export function GridBackdrop({ children, introRipple = false }: GridBackdropProp
     const bent = strength > 0
 
     // One path and one stroke for the whole grid: 36 stroked paths cost noticeably more
+    const stroke = colourAt(strokeTweenRef.current, now)
     ctx.beginPath()
-    ctx.strokeStyle = strokeRef.current
+    ctx.strokeStyle = `rgba(${stroke.join(', ')}, 0.05)`
 
     for (const x of verticalLines(width)) {
       const lineX = x + half
@@ -271,7 +360,7 @@ export function GridBackdrop({ children, introRipple = false }: GridBackdropProp
     ctx.stroke()
 
     // Tint last, so the green sits over the lines the way the DOM cells did
-    drawCells(ctx, now)
+    drawCells(ctx, now, colourAt(tintTweenRef.current, now).join(', '))
   }
 
   // True only while something can still change on screen. A lit cell that has finished its
@@ -287,10 +376,14 @@ export function GridBackdrop({ children, introRipple = false }: GridBackdropProp
 
   const tick = () => {
     const now = performance.now()
+    const elapsed = lastFrameRef.current === 0 ? FRAME_MS : now - lastFrameRef.current
+    lastFrameRef.current = now
+    const frameScale = Math.min(elapsed, 50) / FRAME_MS
+    const ease = 1 - Math.pow(1 - EASE, frameScale)
     const well = wellRef.current
-    well.x += (well.targetX - well.x) * EASE
-    well.y += (well.targetY - well.y) * EASE
-    well.strength += (well.targetStrength - well.strength) * EASE
+    well.x += (well.targetX - well.x) * ease
+    well.y += (well.targetY - well.y) * ease
+    well.strength += (well.targetStrength - well.strength) * ease
 
     const settled =
       Math.abs(well.targetX - well.x) < SETTLED_POSITION &&
@@ -305,7 +398,7 @@ export function GridBackdrop({ children, introRipple = false }: GridBackdropProp
 
     draw(now)
 
-    if (settled && !hasLiveCells(now)) {
+    if (settled && !hasLiveCells(now) && !hasLiveColours(now)) {
       rafRef.current = 0
       return
     }
@@ -313,7 +406,10 @@ export function GridBackdrop({ children, introRipple = false }: GridBackdropProp
   }
 
   const start = () => {
-    if (rafRef.current === 0) rafRef.current = requestAnimationFrame(tick)
+    if (rafRef.current === 0) {
+      lastFrameRef.current = 0
+      rafRef.current = requestAnimationFrame(tick)
+    }
   }
 
   const releaseActive = (now: number) => {
@@ -399,7 +495,7 @@ export function GridBackdrop({ children, introRipple = false }: GridBackdropProp
     reduced.addEventListener('change', onReducedChange)
 
     const observer = new MutationObserver(() => {
-      readColours()
+      readColours(true)
       draw(performance.now())
     })
     observer.observe(document.documentElement, {

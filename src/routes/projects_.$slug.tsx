@@ -83,7 +83,7 @@ function ProjectDetailPage() {
 
       <div className="mx-auto w-full max-w-4xl px-5">
         {/* First large element on the page (LCP), so fetch it ahead of other images. It
-            stays out of the fade-up below: the view transition morphs the thumbnail into it,
+            has no entrance of its own: the view transition morphs the thumbnail into it,
             and a fading target would morph into nothing */}
         <img
           src={project.thumbnail}
@@ -95,7 +95,7 @@ function ProjectDetailPage() {
           className="aspect-video w-full rounded-2xl border border-[rgb(var(--foreground)/0.1)] object-cover"
         />
 
-        <div className="[animation-delay:100ms] motion-safe:animate-fade-up motion-reduce:animate-fade-in">
+        <div>
           <dl className="mt-6 grid grid-cols-2 border-t border-l border-dashed border-[rgb(var(--foreground)/0.15)] sm:grid-cols-4">
             {project.role && <MetaItem label="Role">{project.role}</MetaItem>}
             <MetaItem label="Platform">{project.platform}</MetaItem>

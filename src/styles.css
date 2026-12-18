@@ -37,10 +37,10 @@
      entrance animations. */
   --default-transition-timing-function: var(--ease-out);
 
-  /* Entrance animations are CSS so SSR content paints without waiting for JS.
-     Use `motion-safe:animate-fade-up motion-reduce:animate-fade-in`. */
-  --animate-fade-in: fade-in 600ms var(--ease-out) both;
-  --animate-fade-up: fade-up 600ms var(--ease-out) both;
+  /* The home hero's first-load rise. CSS so SSR content paints without waiting for JS;
+     route changes are the router's view transition, not a per-page entrance. */
+  --animate-fade-in: fade-in 450ms var(--ease-out) both;
+  --animate-fade-up: fade-up 450ms var(--ease-out) both;
 
   @keyframes fade-in {
     from {
@@ -51,14 +51,15 @@
   @keyframes fade-up {
     from {
       opacity: 0;
-      transform: translateY(32px);
+      transform: translateY(16px);
     }
   }
 }
 
 /* Route changes run inside a view transition (`defaultViewTransition` in router.tsx). The
    page cross-fades quickly, and a project thumbnail morphs into its case-study hero
-   because both carry the same `view-transition-name`. */
+   because both carry the same `view-transition-name`. The named `root` selector is more
+   specific than `*`, so the root cross-fade stays 150ms and named groups run 400ms. */
 ::view-transition-group(root),
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -493,10 +494,130 @@ html:active-view-transition .site-header > div {
   .dashed-rule::after {
     left: 100%;
   }
+
+  /* Mobile menu reveal. The bar lays out at its full natural height as soon as the menu
+     mounts, but its clip-path only exposes the top row (73px) until revealed, so nothing
+     animates a layout property. The clip is only applied while the menu is mounted, so at
+     rest the bar has no clip-path (view-transition snapshots stay unchanged). */
+  .site-header-bar[data-menu-mounted='true'] {
+    clip-path: inset(0 0 calc(100% - 73px) 0);
+    transition: clip-path 200ms var(--ease-out);
+  }
+
+  /* Negative final inset keeps the outward box-shadow unclipped while open. */
+  .site-header-bar[data-menu-mounted='true'][data-menu-shown='true'] {
+    clip-path: inset(-130px);
+  }
+
+  .site-header-menu {
+    opacity: 0;
+    transition: opacity 200ms var(--ease-out);
+  }
+
+  .site-header-bar[data-menu-shown='true'] .site-header-menu {
+    opacity: 1;
+  }
+
+  /* Header icon swaps: fade + quarter turn, 150ms ease-out. */
+  .theme-icon,
+  .nav-icon {
+    position: absolute;
+    inset: 0;
+    transition:
+      opacity 150ms var(--ease-out),
+      rotate 150ms var(--ease-out);
+  }
+
+  .theme-icon-moon {
+    opacity: 1;
+    rotate: 0deg;
+  }
+
+  .theme-icon-sun {
+    opacity: 0;
+    rotate: -90deg;
+  }
+
+  [data-theme='light'] .theme-icon-moon {
+    opacity: 0;
+    rotate: 90deg;
+  }
+
+  [data-theme='light'] .theme-icon-sun {
+    opacity: 1;
+    rotate: 0deg;
+  }
+
+  .nav-icon-menu {
+    opacity: 1;
+    rotate: 0deg;
+  }
+
+  .nav-icon-close {
+    opacity: 0;
+    rotate: -90deg;
+  }
+
+  [aria-expanded='true'] .nav-icon-menu {
+    opacity: 0;
+    rotate: 90deg;
+  }
+
+  [aria-expanded='true'] .nav-icon-close {
+    opacity: 1;
+    rotate: 0deg;
+  }
+
+  /* DigitDemo probability bars. scaleX keeps the fill on the compositor; @starting-style
+     makes the first mount grow from zero, and later predictions tween between values. */
+  .probability-bar {
+    transform: scaleX(var(--probability, 0));
+    transform-origin: left;
+    transition:
+      transform 200ms var(--ease-out),
+      background-color 200ms var(--ease-out);
+  }
+
+  @starting-style {
+    .probability-bar {
+      transform: scaleX(0);
+    }
+  }
 }
 
 @layer utilities {
   .radial-glow {
     background-image: var(--glow-soft);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Drop the menu clip reveal; keep the opacity fade. The bar uses its natural height. */
+  .site-header-bar[data-menu-mounted='true'] {
+    clip-path: none;
+    transition: none;
+  }
+
+  /* Keep the icon crossfades, drop the quarter turns. */
+  .theme-icon,
+  .nav-icon {
+    transition: opacity 150ms var(--ease-out);
+  }
+
+  .theme-icon,
+  .theme-icon-moon,
+  .theme-icon-sun,
+  [data-theme='light'] .theme-icon-moon,
+  [data-theme='light'] .theme-icon-sun,
+  .nav-icon,
+  .nav-icon-menu,
+  .nav-icon-close,
+  [aria-expanded='true'] .nav-icon-menu,
+  [aria-expanded='true'] .nav-icon-close {
+    rotate: 0deg;
+  }
+
+  .probability-bar {
+    transition: none;
   }
 }

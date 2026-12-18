@@ -127,7 +127,7 @@ function BlogDetailPage() {
       </PageHeader>
 
       <div className="mx-auto w-full max-w-[40.5rem] px-5">
-        <div className="dashed-rule animate-fade-in pt-4 [animation-delay:200ms]">
+        <div className="dashed-rule pt-4">
           <div className="mdx-content">
             <Suspense>
               <Content />

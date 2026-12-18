@@ -12,8 +12,8 @@ interface SectionProps {
 export function Section({ label, link, children }: SectionProps) {
   return (
     <section className="mx-auto w-full max-w-4xl px-5">
-      {/* Fade on mount, never whileInView: content must not depend on an IntersectionObserver */}
-      <div className="dashed-rule animate-fade-in pt-10 pb-16">
+      {/* No entrance here: the route view transition owns page changes */}
+      <div className="dashed-rule pt-10 pb-16">
         <div className="flex items-baseline justify-between gap-4">
           <h2 className="mono-label">{label}</h2>
           {link && (
