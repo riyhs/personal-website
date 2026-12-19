@@ -5,12 +5,12 @@
 **Name:** personal-website | **Stack:** TanStack Start + React 19 + Tailwind v4 | **Repo:** riyaldi.dev
 
 ## State
-**Status:** Mobile-native platform layer implemented on `feat/uiux` (uncommitted; previewing updated build on Tailscale :6666 and safe fallback :6677). Motion implementation is committed at `a2aacae`.
-**Branch:** feat/uiux | **Worktree:** personal-website
-**Last completed:** Mobile-native pass: viewport-fit=cover + interactive-widget=resizes-content, color-scheme meta, dynamic theme-color meta (#0f0c12 dark / #fafafa light) before hydration and on toggle/OS change, manifest colours aligned; safe-area vars (`--safe-top/right/left`, `--header-height`) applied to header/row/menu clip/404/body side padding; tap highlight removed, text-size-adjust 100%, `touch-action: manipulation` on controls, selection/callout disabled on controls, link `:active` opacity. Confirmed hover already gated by Tailwind v4 `@media (hover: hover)`, grid/canvas touch actions already set, `100svh` already used, no form inputs, pull-to-refresh left on for a scrolling document. Updated `DESIGN.md`.
-**Verified:** tsc; 41 unit tests; prod build; Chromium 390/1280 and Firefox 390; meta tags SSR and stored-light first paint (#fafafa), toggle to dark/light updates meta; manifest theme/background #0f0c12; computed tap-highlight `rgba(0,0,0,0)`, text-size-adjust 100%, touch-action manipulation, header-link/button user-select none, paragraph user-select auto; simulated safe inset 47px top / 44px sides gives header 120px, row pad 63px, menu closed clip `calc(100% - 120px)`, 404 min-height 404px, zero horizontal overflow; normal inset still 73px row pad 16px body pad 0 and menu clip `100% - 73px`; link active opacity 0.75; no console/page errors. Real-phone verification still needed for safe areas / tap feel / status bar.
+**Status:** Motion + mobile-native work committed and merged to `main` at `48ed240`; pushed to `origin/main`. Preview servers stopped.
+**Branch:** main | **Worktree:** personal-website
+**Last completed:** Mobile-native pass (commit `48ed240`, fast-forward merged to `main` and pushed): viewport-fit=cover + interactive-widget=resizes-content, color-scheme meta, dynamic theme-color meta (#0f0c12 dark / #fafafa light) before hydration and on toggle/OS change, manifest colours aligned; safe-area vars (`--safe-top/right/left`, `--header-height`) applied to header/row/menu clip/404/body side padding; tap highlight removed, text-size-adjust 100%, `touch-action: manipulation` on controls, selection/callout disabled on controls, link `:active` opacity. Confirmed hover already gated by Tailwind v4 `@media (hover: hover)`, grid/canvas touch actions already set, `100svh` already used, no form inputs, pull-to-refresh left on for a scrolling document. Updated `DESIGN.md`.
+**Verified:** tsc; 41 unit tests before and after the merge; prod build; Chromium 390/1280 and Firefox 390; meta tags SSR and stored-light first paint (#fafafa), toggle to dark/light updates meta; manifest theme/background #0f0c12; computed tap-highlight `rgba(0,0,0,0)`, text-size-adjust 100%, touch-action manipulation, header-link/button user-select none, paragraph user-select auto; simulated safe inset 47px top / 44px sides gives header 120px, row pad 63px, menu closed clip `calc(100% - 120px)`, 404 min-height 404px, zero horizontal overflow; normal inset still 73px row pad 16px body pad 0 and menu clip `100% - 73px`; link active opacity 0.75; no console/page errors; `main` pushed `57d35ea..48ed240`. Real-phone verification still needed for safe areas / tap feel / status bar.
 **In progress:** —
-**Next:** User real-phone review on Tailscale `:6677` (browser-safe) / `:6666` (blocked by browsers); then commit on `feat/uiux` only when approved (no merge). Backlog: `motion` dependency now unused in `package.json`; remark-mdx-frontmatter 6, web-vitals/rehype-highlight/remark-gfm removal (unused), TS 7 later, untrack `package-lock.json`.
+**Next:** User real-phone review. Start preview only on Tailscale `:6677` (`HOST=100.102.71.54 PORT=6677 node .output/server/index.mjs`), then stop it when done; never use `:6666` (browsers block it). Backlog: `motion` dependency now unused in `package.json`; remark-mdx-frontmatter 6, web-vitals/rehype-highlight/remark-gfm removal (unused), TS 7 later, untrack `package-lock.json`.
 
 ## Blockers
 None.
@@ -18,7 +18,7 @@ None.
 ## Active worktrees
 | Name | Path | Status |
 |------|------|--------|
-| feat/uiux | ./ | uncommitted motion audit implementation; preview on :6666/:6677 |
+| main | ./ | clean; motion + mobile-native merged and pushed; no preview running |
 
 ## Key decisions
 | Date | Decision | Why |
@@ -78,6 +78,7 @@ None.
 | 2026-10-29 | Theme swap duration 500ms -> 750ms, `ease` curve unchanged | `ease` does ~80% of the change by half the stated time, so 500ms read as ~250ms. Tried an 800ms ease-in-out, but the user chose the original curve with only a longer duration |
 | 2026-10-29 | Mobile menu closes instantly on nav-link clicks (`skipExit`); X keeps the 200ms exit | The router captures view transitions after loaders (~150ms), while Motion's 200ms menu close was still running; the `site-header` snapshot froze the partly-open bar for 400ms. Settling it in the click handler makes the captured bar 73px without losing the X animation |
 | 2026-12-18 | Route view transition owns page changes; only home hero has a 450ms/16px rise on first client mount | 600ms PageHeader/Section entrances stacked with every view transition and delayed project/blog copy to 600–800ms; at capture time `animation-fill-mode: both` left the new snapshot at opacity 0 |
+| 2026-12-18 | Tailscale previews always use port 6677, and preview servers are stopped after merging to main | User rule: browsers block 6666 as an unsafe port, so 6677 is the canonical preview URL; leaving preview processes running after the merge is unwanted |
 | 2026-12-18 | Removed Motion runtime; mobile menu uses CSS `clip-path` (natural-height bar, 200ms) + opacity with `Header` presence state | `height: auto` animated layout every frame; no per-route entrance meant MotionConfig/lazy chunk were no longer needed. `clip-path` final inset is negative (`-130px`) so the outward box-shadow stays unclipped |
 | 2026-12-18 | Grid bend smoothing is time-based (`1 - (1 - 0.18)^(dt / 16.67)`, dt clamped 50ms) | Fixed per-frame `EASE` moved twice as fast at 120Hz and lagged under load |
 | 2026-12-18 | Canvas grid tokens tween over 750ms `ease` on theme change | Canvas `MutationObserver` snapped `--foreground`/`--grid-hover` while DOM colours blended over 750ms |
