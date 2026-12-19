@@ -140,4 +140,22 @@ describe('Header', () => {
     expect(document.documentElement.dataset.theme).toBe('dark')
     expect(window.localStorage.getItem('riyaldi.theme')).toBe('dark')
   })
+
+  it('keeps the meta theme-color in sync with the active theme', () => {
+    const meta = document.createElement('meta')
+    meta.name = 'theme-color'
+    meta.content = '#0f0c12'
+    document.head.appendChild(meta)
+
+    renderHeader()
+    const toggle = screen.getAllByRole('button', { name: /dark theme/i })[0]
+
+    fireEvent.click(toggle)
+    expect(meta.content).toBe('#fafafa')
+
+    fireEvent.click(toggle)
+    expect(meta.content).toBe('#0f0c12')
+
+    meta.remove()
+  })
 })

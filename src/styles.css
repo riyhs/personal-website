@@ -98,6 +98,12 @@ html:active-view-transition .site-header > div {
 :root {
   color-scheme: dark;
   font-size: 16px;
+  /* Safe-area insets exposed as vars so the header geometry and tests can follow the notch
+     without hard-coding 73px in the menu clip and 404 min-height. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --header-height: calc(73px + var(--safe-top));
   --background: 15 12 18;
   --foreground: 250 250 250;
   /* Off-white reading copy: 88% foreground over background (~14.4:1). */
@@ -193,6 +199,8 @@ html:active-view-transition .site-header > div {
      covered by the layout wrapper, and painting it now washed the page grey. */
   html {
     background-color: rgb(var(--background));
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
   }
 
   body::before {
@@ -224,11 +232,34 @@ html:active-view-transition .site-header > div {
   body {
     min-height: 100svh;
     margin: 0;
+    padding-left: var(--safe-left);
+    padding-right: var(--safe-right);
     font-family: var(--font-sans);
     background-color: rgb(var(--background));
     color: rgb(var(--foreground));
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  button,
+  a,
+  [role='button'] {
+    touch-action: manipulation;
+  }
+
+  /* Controls should not start a text selection or long-press callout; page copy stays
+     selectable (emails, code, prose). */
+  button,
+  [role='button'],
+  .site-header a {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* The native tap highlight is gone, so links need their own immediate press state. */
+  a:active {
+    opacity: 0.75;
   }
 
   h1,
@@ -495,12 +526,23 @@ html:active-view-transition .site-header > div {
     left: 100%;
   }
 
+  /* Header geometry follows the top safe-area inset so viewport-fit=cover content stays
+     below the notch/status bar in standalone/PWA mode. */
+  .site-header {
+    height: var(--header-height);
+  }
+
+  .site-header-row {
+    padding-top: calc(1rem + var(--safe-top));
+  }
+
   /* Mobile menu reveal. The bar lays out at its full natural height as soon as the menu
-     mounts, but its clip-path only exposes the top row (73px) until revealed, so nothing
-     animates a layout property. The clip is only applied while the menu is mounted, so at
-     rest the bar has no clip-path (view-transition snapshots stay unchanged). */
+     mounts, but its clip-path only exposes the top row (--header-height) until revealed,
+     so nothing animates a layout property. The clip is only applied while the menu is
+     mounted, so at rest the bar has no clip-path (view-transition snapshots stay
+     unchanged). */
   .site-header-bar[data-menu-mounted='true'] {
-    clip-path: inset(0 0 calc(100% - 73px) 0);
+    clip-path: inset(0 0 calc(100% - var(--header-height)) 0);
     transition: clip-path 200ms var(--ease-out);
   }
 

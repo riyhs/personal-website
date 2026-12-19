@@ -162,13 +162,13 @@ export default function Header() {
   )
 
   return (
-    <header className="site-header sticky top-0 z-50 h-[73px]">
+    <header className="site-header sticky top-0 z-50">
       <div
         className="site-header-bar absolute inset-x-0 top-0 w-full backdrop-blur-sm bg-[rgb(var(--background))]/55 border-b border-[rgb(var(--foreground)/0.1)] shadow-[var(--shadow-soft)]"
         data-menu-mounted={isMounted ? 'true' : undefined}
         data-menu-shown={isMounted && isShown ? 'true' : undefined}
       >
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-5 py-4 text-sm">
+        <div className="site-header-row mx-auto flex max-w-4xl items-center justify-between px-5 pb-4 text-sm">
           <Link to="/" className="flex items-center gap-3" aria-label="Riyaldi home">
             <img src="/logo.svg" alt="" width={40} height={40} className="h-10 w-10 rounded-xl" />
             <div>

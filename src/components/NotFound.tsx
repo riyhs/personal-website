@@ -7,7 +7,7 @@ import { cn } from '../lib/utils'
 
 export function NotFound() {
   return (
-    <div className="min-h-[calc(100svh-73px-20rem)]">
+    <div className="min-h-[calc(100svh-var(--header-height)-20rem)]">
       <PageHeader
         label="404"
         title="Page not found"

@@ -23,7 +23,8 @@ export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" },
+      { name: "color-scheme", content: "dark light" },
       { title: "Riyaldi - Software Engineer" },
       {
         name: "description",
@@ -37,7 +38,7 @@ export const Route = createRootRoute({
       },
       { name: "author", content: "Riyaldi Hasan Setiawan" },
       { name: "robots", content: "index, follow" },
-      { name: "theme-color", content: "#090911" },
+      { name: "theme-color", content: "#0f0c12" },
       // --- Open Graph / Facebook / LinkedIn ---
       { property: "og:title", content: "Riyaldi - Software Engineer" },
       {
@@ -101,7 +102,7 @@ function RootDocument({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body suppressHydrationWarning>
-        <ScriptOnce>{`(function(){try{var t=localStorage.getItem('riyaldi.theme')||'dark';var r=t==='auto'?(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark'):t;document.documentElement.classList.add(r);document.documentElement.dataset.theme=r;document.documentElement.style.colorScheme=r}catch(e){}})()`}</ScriptOnce>
+        <ScriptOnce>{`(function(){try{var t=localStorage.getItem('riyaldi.theme')||'dark';var r=t==='auto'?(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark'):t;document.documentElement.classList.add(r);document.documentElement.dataset.theme=r;document.documentElement.style.colorScheme=r;var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',r==='light'?'#fafafa':'#0f0c12')}catch(e){}})()`}</ScriptOnce>
         <ThemeProvider>{children}</ThemeProvider>
         <AppDevtools />
         <Scripts />

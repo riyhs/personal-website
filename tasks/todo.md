@@ -4,7 +4,19 @@
 
 ## ACTIVE
 
-Branch: `feat/uiux` — motion audit implementation + missed opportunities
+Branch: `feat/uiux` — mobile-native platform layer (uncommitted)
+
+- [x] 1. Viewport meta: `viewport-fit=cover` + `interactive-widget=resizes-content`; add `color-scheme` meta `dark light`
+- [x] 2. `meta[name=theme-color]` matches top background (`#0f0c12` dark / `#fafafa` light), updated before hydration and by `ThemeProvider` on toggle/OS change; manifest theme/background aligned
+- [x] 3. Safe-area vars (`--safe-top/right/left`, `--header-height`) drive sticky header height, row top padding, mobile-menu clip, 404 min-height and body side padding; simulated 47px notch / 44px sides verified
+- [x] 4. Remove tap highlight; add `-webkit-text-size-adjust: 100%`, `touch-action: manipulation`, control selection/callout none, link `:active` opacity `.75`
+- [x] 5. Audit remaining table rows: hover already gated by Tailwind v4 `@media (hover: hover)`; grid/canvas touch actions already set; `100svh` already used; no inputs; pull-to-refresh kept for a scrolling document
+- [x] 6. Verify tsc, 41 tests, prod build, Chromium + Firefox, safe-area simulation, theme-color first paint; update `DESIGN.md` and `.agents/CONTEXT.md`
+- [ ] 7. Real-phone check (safe areas in standalone Safari, tap/highlight feel, status bar colour); preview `:6677` (browser-safe) / `:6666`; then commit if approved
+
+## DONE
+
+Branch: `feat/uiux` — motion audit implementation + missed opportunities (commit `a2aacae`)
 
 - [x] 1. Remove per-route entrances from `PageHeader`/`Section`/project body/blog prose; view transition owns nav; home hero first-load rise only (450ms, 16px)
 - [x] 2. Replace Motion mobile menu height animation with CSS clip-path reveal + opacity; keep synchronous nav-click unmount; remove Motion runtime imports/LazyMotion chunk/MotionConfig
@@ -13,7 +25,7 @@ Branch: `feat/uiux` — motion audit implementation + missed opportunities
 - [x] 5. Add icon-button press feedback; 150ms Menu↔X and Moon↔Sun crossfade/rotate
 - [x] 6. DigitDemo probability bars scaleX grow/retween with `@starting-style`
 - [x] 7. Verify tsc, 40 tests, prod build, Chromium + Firefox, reduced motion; update `DESIGN.md` and `.agents/CONTEXT.md`
-- [ ] 8. User review on Tailscale :6666 (fallback :6677); then commit on `feat/uiux` only if approved
+- [x] 8. User review on Tailscale :6666 (fallback :6677); committed on `feat/uiux` as `a2aacae`
 
 ## ACTIVE
 

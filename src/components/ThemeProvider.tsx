@@ -11,6 +11,11 @@ import {
 
 const STORAGE_KEY = 'riyaldi.theme'
 
+const THEME_COLORS: Record<ThemeMode, string> = {
+  dark: '#0f0c12',
+  light: '#fafafa',
+}
+
 type ThemeMode = 'dark' | 'light'
 
 interface ThemeContextValue {
@@ -22,6 +27,13 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null)
 
+const syncThemeColor = (mode: ThemeMode) => {
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+  if (meta) {
+    meta.content = THEME_COLORS[mode]
+  }
+}
+
 const syncDomTheme = (mode: ThemeMode) => {
   if (typeof document === 'undefined') {
     return
@@ -32,6 +44,7 @@ const syncDomTheme = (mode: ThemeMode) => {
   root.classList.add(mode)
   root.dataset.theme = mode
   root.style.colorScheme = mode
+  syncThemeColor(mode)
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
@@ -42,6 +55,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const domTheme = document.documentElement.dataset.theme
     const resolved: ThemeMode = domTheme === 'light' ? 'light' : 'dark'
     setThemeState(resolved)
+    syncThemeColor(resolved)
   }, [])
 
   useEffect(() => {
