@@ -1,6 +1,10 @@
 declare module '*.mdx' {
-    import type { ComponentType } from 'react'
+  import type { ComponentType } from 'react'
 
-    const Content: ComponentType
-    export default Content
+  interface MdxContentProps {
+    components?: Record<string, ComponentType<any>>
+  }
+
+  const Content: ComponentType<MdxContentProps>
+  export default Content
 }
