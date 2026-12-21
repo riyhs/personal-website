@@ -1,0 +1,17 @@
+{
+  "description": "Skills required globally for personal-website development. Verified by scripts/check-skills.mjs.",
+  "skills": [
+    { "name": "improve-animations", "source": "emilkowalski/skills" },
+    { "name": "review-animations", "source": "emilkowalski/skills" },
+    { "name": "choreograph", "source": "emilkowalski/skills" },
+    { "name": "mobile-native", "source": "emilkowalski/skills" },
+    { "name": "learn-taste", "source": "emilkowalski/skills" },
+    { "name": "emil-design-eng", "source": "emilkowalski/skills" },
+    { "name": "find-animation-opportunities", "source": "emilkowalski/skills" },
+    { "name": "apple-design", "source": "emilkowalski/skills" },
+    { "name": "ui-research", "source": "emilkowalski/skills" },
+    { "name": "web-design-guidelines", "source": "vercel-labs/agent-skills" },
+    { "name": "unslop", "source": "heydamir/unslop" },
+    { "name": "impeccable", "source": "pbakaus/impeccable" }
+  ]
+}

@@ -8,7 +8,9 @@
     "build:only": "vite build",
     "sitemap": "node scripts/generate-sitemap.mjs",
     "serve": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "skills:check": "node scripts/check-skills.mjs",
+    "skills:install": "node scripts/install-skills.mjs"
   },
   "dependencies": {
     "@fontsource/literata": "^5.3.1",
