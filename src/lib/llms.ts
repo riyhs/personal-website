@@ -20,6 +20,8 @@ export function buildLlmsTxt() {
     `- [About](${SITE_URL}/about): Skills and work experience.`,
     `- [Projects](${SITE_URL}/projects): All published projects.`,
     `- [Blog](${SITE_URL}/blog): All published articles.`,
+    `- [RSS feed](${SITE_URL}/rss.xml): Writing updates as RSS.`,
+    `- [Full writing](${SITE_URL}/llms-full.txt): Complete text of every published article.`,
     '',
     '## Projects',
     '',
@@ -30,7 +32,8 @@ export function buildLlmsTxt() {
     '## Writing',
     '',
     ...posts.map(
-      (post) => `- [${post.frontmatter.title}](${SITE_URL}/blog/${post.slug}): ${post.frontmatter.excerpt}`,
+      (post) =>
+        `- [${post.frontmatter.title}](${SITE_URL}/blog/${post.slug}): ${post.frontmatter.excerpt} ([Markdown](${SITE_URL}/blog/${post.slug}.md))`,
     ),
     '',
   ].join('\n')
@@ -78,7 +81,8 @@ export function buildIndexMd() {
     '## Writing',
     '',
     ...posts.map(
-      (post) => `- ${post.frontmatter.date}: [${post.frontmatter.title}](${SITE_URL}/blog/${post.slug})`,
+      (post) =>
+        `- ${post.frontmatter.date}: [${post.frontmatter.title}](${SITE_URL}/blog/${post.slug}) ([Markdown](${SITE_URL}/blog/${post.slug}.md))`,
     ),
     '',
     '## Contact',

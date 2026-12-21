@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { experiences } from '../data/experience'
 import { spotlightProjects } from '../data/projects'
 import { buildIndexMd, buildLlmsTxt } from './llms'
+import { buildLlmsFullTxt } from './llmsFull'
 import { listPosts } from './posts'
 
 describe('buildLlmsTxt', () => {
@@ -21,6 +22,11 @@ describe('buildLlmsTxt', () => {
     }
     for (const post of listPosts()) {
       expect(text).toContain(`(https://riyaldi.dev/blog/${post.slug})`)
+    }
+    expect(text).toContain('(https://riyaldi.dev/rss.xml)')
+    expect(text).toContain('(https://riyaldi.dev/llms-full.txt)')
+    for (const post of listPosts()) {
+      expect(text).toContain(`(https://riyaldi.dev/blog/${post.slug}.md)`)
     }
   })
 
@@ -42,5 +48,25 @@ describe('buildIndexMd', () => {
     for (const link of spotlightProjects.flatMap((project) => project.links)) {
       expect(markdown).toContain(`(${link.href})`)
     }
+  })
+})
+
+describe('buildLlmsFullTxt', () => {
+  const text = buildLlmsFullTxt()
+
+  it('contains the full markdown of every post', () => {
+    expect(text.startsWith('# Riyaldi Hasan Setiawan — Full writing')).toBe(true)
+    for (const post of listPosts()) {
+      expect(text).toContain(`# ${post.frontmatter.title}`)
+      expect(text).toContain(`> ${post.frontmatter.excerpt}`)
+    }
+    expect(text).toContain('```c++')
+    expect(text).toContain('hello world!')
+  })
+
+  it('links back to canonical and machine-readable endpoints', () => {
+    expect(text).toContain('https://riyaldi.dev/blog')
+    expect(text).toContain('https://riyaldi.dev/rss.xml')
+    expect(text).toContain('https://riyaldi.dev/blog/<slug>.md')
   })
 })
