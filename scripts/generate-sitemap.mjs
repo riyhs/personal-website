@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 
-import { readdirSync, readFileSync, writeFileSync } from 'fs';
+import { readFileSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
+
+import { readBlogPosts, slugifyTag } from './blog-content.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -22,29 +24,44 @@ const staticRoutes = [
 // Use the post's own date from frontmatter so the sitemap is deterministic across clones
 // and builds. Do not use file mtimes: Docker/git checkouts change them.
 function getBlogPosts() {
-    const blogDir = join(__dirname, '..', 'src', 'content', 'blog');
-
     try {
-        const files = readdirSync(blogDir);
-
-        return files
-            .filter((file) => file.endsWith('.mdx'))
-            .map((file) => {
-                const slug = file.replace('.mdx', '');
-                const source = readFileSync(join(blogDir, file), 'utf-8');
-                const date = /^date:\s*['"]?(\d{4}-\d{2}-\d{2})/m.exec(source)?.[1];
-
-                return {
-                    path: `/blog/${slug}`,
-                    priority: 0.7,
-                    changefreq: 'monthly',
-                    lastmod: date,
-                };
-            });
+        return readBlogPosts().map((post) => ({
+            path: `/blog/${post.slug}`,
+            priority: 0.7,
+            changefreq: 'monthly',
+            lastmod: post.date,
+        }));
     } catch (error) {
         console.warn('⚠️  Could not read blog directory:', error.message);
         return [];
     }
+}
+
+function getBlogTagPages() {
+    const tags = new Map();
+
+    for (const post of readBlogPosts()) {
+        for (const tag of post.tags) {
+            const slug = slugifyTag(tag);
+            if (!slug) continue;
+            const stamp = post.updated ?? post.date;
+            const existing = tags.get(slug);
+            if (existing) {
+                if (stamp && (!existing.lastmod || stamp > existing.lastmod)) {
+                    existing.lastmod = stamp;
+                }
+            } else {
+                tags.set(slug, {
+                    path: `/blog/tag/${slug}`,
+                    priority: 0.5,
+                    changefreq: 'weekly',
+                    lastmod: stamp,
+                });
+            }
+        }
+    }
+
+    return [...tags.values()].sort((a, b) => a.path.localeCompare(b.path));
 }
 
 // Function to get all project case-study pages (slugs from src/data/projects.ts)
@@ -88,12 +105,16 @@ function main() {
     const blogPosts = getBlogPosts();
     console.log(`✓ Found ${blogPosts.length} blog post(s)`);
 
+    // Get blog tag pages
+    const blogTagPages = getBlogTagPages();
+    console.log(`✓ Found ${blogTagPages.length} blog tag page(s)`);
+
     // Get project pages
     const projectPages = getProjectPages();
     console.log(`✓ Found ${projectPages.length} project page(s)`);
 
     // Combine all routes
-    const allRoutes = [...staticRoutes, ...projectPages, ...blogPosts];
+    const allRoutes = [...staticRoutes, ...projectPages, ...blogPosts, ...blogTagPages];
     console.log(`✓ Total routes: ${allRoutes.length}`);
 
     // Generate sitemap
