@@ -5,22 +5,32 @@
 **Name:** personal-website | **Stack:** TanStack Start + React 19 + Tailwind v4 | **Repo:** riyaldi.dev
 
 ## State
-**Status:** Motion + mobile-native work committed and merged to `main` at `48ed240`; pushed to `origin/main`. Preview servers stopped.
-**Branch:** main | **Worktree:** personal-website
-**Last completed:** Mobile-native pass (commit `48ed240`, fast-forward merged to `main` and pushed): viewport-fit=cover + interactive-widget=resizes-content, color-scheme meta, dynamic theme-color meta (#0f0c12 dark / #fafafa light) before hydration and on toggle/OS change, manifest colours aligned; safe-area vars (`--safe-top/right/left`, `--header-height`) applied to header/row/menu clip/404/body side padding; tap highlight removed, text-size-adjust 100%, `touch-action: manipulation` on controls, selection/callout disabled on controls, link `:active` opacity. Confirmed hover already gated by Tailwind v4 `@media (hover: hover)`, grid/canvas touch actions already set, `100svh` already used, no form inputs, pull-to-refresh left on for a scrolling document. Updated `DESIGN.md`.
-**Verified:** tsc; 41 unit tests before and after the merge; prod build; Chromium 390/1280 and Firefox 390; meta tags SSR and stored-light first paint (#fafafa), toggle to dark/light updates meta; manifest theme/background #0f0c12; computed tap-highlight `rgba(0,0,0,0)`, text-size-adjust 100%, touch-action manipulation, header-link/button user-select none, paragraph user-select auto; simulated safe inset 47px top / 44px sides gives header 120px, row pad 63px, menu closed clip `calc(100% - 120px)`, 404 min-height 404px, zero horizontal overflow; normal inset still 73px row pad 16px body pad 0 and menu clip `100% - 73px`; link active opacity 0.75; no console/page errors; `main` pushed `57d35ea..48ed240`. Real-phone verification still needed for safe areas / tap feel / status bar.
+**Status:** Repo cleanup + skill bootstrap + public-safety audit complete on `chore/project-cleanup`, based on `main` at `00043a1`; committed in logical commits and ready for review/merge. Local `main` restored at `00043a1`.
+**Branch:** chore/project-cleanup | **Repo:** personal-website
+**Last completed:** Removed dead scripts/tests/config/assets, repo-local skills, OpenCode config, `WORKFLOW.md` and unused deps; moved sitemap generation before Vite build and untracked it; CI now uses pnpm cache + typecheck + tests; local pre-commit hooks scan staged files for secrets/private data and repo-rule violations; commit-msg rejects co-author trailers; added `.agents/skills.required.json` with `pnpm skills:check` / `pnpm skills:install`; archived/removed 3 unused global skills; redacted Tailscale host details from tracked docs.
+**Verified:** Baseline and every phase: `pnpm tsc --noEmit`, 41/41 Vitest tests, production build; sitemap XML valid with all 8 URLs and identical in `public/` and `.output/public/`; CI YAML parsed; Dockerfile check passed; `pnpm skills:check` passes and its missing-skill simulation fails correctly; `pnpm security:check` passes and detects test secrets/private hosts; pre-commit hook blocks a staged fake token even when the working tree is cleaned, and passes the clean staged snapshot; repo-rules rejects forbidden paths, CSS ?url imports, and invalid Tailwind opacity syntax; commit-msg rejects co-author trailers and accepts plain messages; preview on Tailscale `:6677` returned 200 for `/`, `/about`, `/projects`, `/blog`, `/projects/nutrivision`, `/blog/hello-world`, `/sitemap.xml`, `/llms.txt`, `/index.md`, with the served sitemap matching the generated file.
+**Preview:** http://<tailscale-host>:6677 (PID 181499, log `/tmp/riy-preview-6677.log`; stop with `kill 181499`).
 **In progress:** —
-**Next:** User real-phone review. Start preview only on Tailscale `:6677` (`HOST=<tailscale-host> PORT=6677 node .output/server/index.mjs`), then stop it when done; never use `:6666` (browsers block it). Backlog: `motion` dependency now unused in `package.json`; remark-mdx-frontmatter 6, web-vitals/rehype-highlight/remark-gfm removal (unused), TS 7 later, untrack `package-lock.json`.
+**Next:** User reviews cleanup branch, then merge. Remaining open items: dependency audit (`pnpm audit --prod` reports 22 advisories: 2 critical, 13 high), real-phone check (safe areas, tap feel, status bar), confirm permission to redistribute Bangkit model weights, and TS 7 upgrade when ready. Old Tailscale host/IP strings remain in git history; rewriting history requires a deliberate force-push.
 
 ## Blockers
 None.
 
-## Active worktrees
-| Name | Path | Status |
-|------|------|--------|
-| main | ./ | clean; motion + mobile-native merged and pushed; no preview running |
+## Branches
+| Branch | Path | Status |
+|--------|------|--------|
+| main | ./ | base at `00043a1`; no cleanup changes |
+| chore/project-cleanup | ./ | cleanup phases 1–3 uncommitted |
+
+## Security
+- Current tracked tree is clean of detected secrets/private network details. Local hooks in `.githooks/`: `pre-commit` runs `check-public-safety.mjs --staged` + `check-repo-rules.mjs`; `commit-msg` rejects co-author trailers. CI does not run the safety scan.
+- `pnpm audit --prod` (2026-12-21): 22 advisories — 2 critical (`vite` dev-server RCE, `seroval`), 13 high, 5 moderate, 2 low. Treat as a separate dependency-update task.
+- Public Bangkit weights have no confirmed redistribution license; keep as an open item.
+- Git history contains old Tailscale hostname/IP strings from earlier commits; current files use `<tailscale-host>`. History rewrite is intentionally not done.
 
 ## Key decisions
+> Historical note: rows below about Motion/Framer or OpenCode describe removed stacks/workflows. Current animation is CSS + native view transitions, and OpenCode/WORKFLOW files were removed on 2026-12-21. Use the 2026-12-18 and 2026-12-21 entries.
+
 | Date | Decision | Why |
 |------|----------|-----|
 | 2026-03-31 | TanStack-only upgrade | Minimize risk for the upgrade pass |
@@ -85,6 +95,15 @@ None.
 | 2026-12-18 | View-transition durations left unchanged: root 150ms, named groups 400ms | The audit suspected `::view-transition-group(*)` was overriding root to 400ms, but HEAD measured 150ms root in Chromium and Firefox (`root` named selector outranks `*`); corrected the comment/docs rather than keeping a no-op fix |
 | 2026-12-18 | Header icon swaps use 150ms opacity+rotate; icon buttons share `active:scale-[0.97]`; DigitDemo bars use `transform: scaleX()` + `@starting-style` | Keeps trigger feedback consistent with `Button` and avoids binary icon snaps / layout width animation; reduced motion keeps fades, drops rotation and bar tweens |
 | 2026-12-18 | Mobile platform layer: viewport-fit=cover + safe-area vars driving header height/row/menu clip/404 and body side padding; tap highlight off; touch-action manipulation; controls non-selectable; link active opacity; dynamic theme-color meta and manifest aligned | Removes mobile-web tells without JS device sniffing; safe-area vars give the sticky header and menu clip one source of truth and allow simulated-notch testing. Hover was already gated by Tailwind v4 `@media (hover: hover)`; grid/canvas already set touch actions; site uses `100svh`, has no inputs, and keeps pull-to-refresh for document reading |
+| 2026-12-21 | Removed repo-local skills and `skills-lock.json`; skills are global in `~/.agents/skills` | Single source of truth on this machine; other machines install with `npx skills add ... -g -y` / `npx skills update`. Repo copies were stale and duplicated 7 global skills |
+| 2026-12-21 | Deleted OpenCode config, `WORKFLOW.md`, Playwright e2e setup, worktree PowerShell scripts, dead scaffold assets and unused deps | These were never used in the last 2 months of pi sessions; they added dead instructions, broken test entry points and ~500 KB of noise |
+| 2026-12-21 | Generate sitemap before `vite build` and keep `public/sitemap.xml` untracked/ignored | Vite copies `public/` into `.output/public` at build time; generating afterwards left the served sitemap stale. Deterministic frontmatter dates also stop the build/dirty-tree dance |
+| 2026-12-21 | CI uses `pnpm/action-setup` + pnpm cache and runs `tsc` + tests before build | `package-lock.json` was stale and `cache: npm` contradicted the pnpm lockfile; typecheck/tests are fast and were already the local gate |
+| 2026-12-21 | Added `.agents/skills.required.json`, `pnpm skills:check`, `pnpm skills:install`; removed `animate-expo`, `write-swift`, `vastai-sdk` globally | New machines now fail fast with exact `npx skills add ... -s <skill>` commands; the three removed skills had no usage evidence across 94 sessions and no active project fit |
+| 2026-12-21 | Added `pnpm security:check` + local pre-commit hook; removed CI scan; redacted Tailscale host/IP from current docs | Repo is public; CI catches a leak only after the commit exists. The hook checks the staged index before commit; history still needs a deliberate rewrite if old host names must disappear |
+| 2026-12-21 | Deferred dependency remediation after `pnpm audit --prod` | 22 advisories including critical `vite`/`seroval`; upgrades need a dedicated pass and full build/browser verification |
+| 2026-12-21 | Added repo-rules pre-commit check (forbidden paths, CSS ?url imports, invalid Tailwind opacity syntax) and commit-msg co-author guard | Exact, cheap repo rules gate before commit; AST/style checks skipped to avoid false positives |
+| 2026-12-21 | Committed cleanup in logical commits: security redaction, dead tooling cleanup, build/CI, skills, security hooks, docs | Reviewable history per intention; plain messages with no co-author trailers |
 
 ---
-_Updated: 2026-12-18
+_Updated: 2026-12-21

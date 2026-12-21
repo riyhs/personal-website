@@ -1,8 +1,10 @@
 # Lessons
 
+> Historical note (2026-12-21): entries before 2026-12-18 may describe the Motion/Framer runtime that was removed. Current motion is CSS + native view transitions, and this repo no longer vendors skills. If an older rule conflicts with a newer entry, the newer entry wins.
+
 - Read repo-level `AGENTS.md` first, then `.agents/CONTEXT.md`, `tasks/todo.md`, and `.agents/lessons.md`.
-- This repo uses `.agents/` for local memory and project skills.
-- User wants Plan -> Build -> Review workflow instead of the legacy roadmap/escalation system.
+- This repo uses `.agents/` for local memory. Skills live globally in `~/.agents/skills`; install them with `npx skills` on a new machine.
+- User wants Plan -> Build -> Verify -> Review workflow instead of the legacy roadmap/escalation system.
 - User says current code implementation is correct; update docs to match current codebase, not old assumptions.
 - User wants Karpathy instructions as main agent personality.
 
@@ -339,3 +341,14 @@ User chose to keep the original `ease` curve and raise only the duration to 750m
 
 ### Rule
 A duration change is not linear in perception: `ease`/ease-out are ~80% done at half the stated time. Sample the progress curve before claiming a fade is "500ms". Also note that interpolating background and text together passes through a low-contrast midpoint; a longer fade lengthens that window unless the curve crosses it quickly.
+
+## 2026-12-21 Public-safety check belongs before commit, not only in CI
+
+### Problem
+CI catches a leak only after the commit is already pushed; removing it later still leaves it in history.
+
+### Decision
+Run the scan in a local pre-commit hook against the staged index (`.githooks/pre-commit` + `git config core.hooksPath .githooks`). The CI safety step was removed because it was too late to protect the commit.
+
+### Rule
+For a public repo, gate sensitive-data checks locally before commit on staged content; CI is not a substitute for preventing the commit.

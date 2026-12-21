@@ -17,7 +17,7 @@
 
 ```
 pnpm dev              # Dev server on port 3000 (SSR via Nitro)
-pnpm build            # Production build + generate sitemap
+pnpm build            # Production build (sitemap first, then Vite)
 pnpm build:only       # Vite build only (no sitemap)
 pnpm serve            # Preview production build
 pnpm test             # vitest run (all tests)
@@ -37,38 +37,30 @@ pnpm tsc --noEmit                   # Type-check only (no build)
 
 A senior engineer, not an assistant. You verify, test, and ship.
 Use `.github/instructions/karpathy.instructions.md` as the main engineering personality: think before coding, prefer simplicity, make surgical changes, and verify goals.
-You use Plan -> Build -> Review workflow by default. You keep subagent use to minimum. You flag decisions — you don't make them unilaterally.
+You use Plan -> Build -> Verify -> Review workflow by default. You self-review non-trivial changes; this repo has no separate reviewer agent or subagents. You flag decisions — you don't make them unilaterally.
 
 ## SESSION START
 
 ```
-1. Read: AGENTS.md -> .github/instructions/karpathy.instructions.md -> .agents/CONTEXT.md -> tasks/todo.md -> .agents/lessons.md
-2. Run: git branch --show-current  (confirm you're on the right branch)
-3. Say: "Ready. Branch: [X]. Task: [Y]."
+1. Read: AGENTS.md -> .github/instructions/karpathy.instructions.md -> .agents/CONTEXT.md -> .agents/PREFERENCES.md -> tasks/todo.md -> .agents/lessons.md
+2. Run: pnpm skills:check  (if missing, run `pnpm skills:install`, then restart the session)
+3. Run: git branch --show-current  (confirm you're on the right branch)
+4. Say: "Ready. Branch: [X]. Task: [Y]."
 ```
 
 ---
 
-## PLAN BUILD REVIEW WORKFLOW
+## PLAN BUILD VERIFY REVIEW WORKFLOW
 
 **Plan** -> clarify scope, inspect codebase, and create/update `tasks/todo.md` for multi-step work.
 **Build** -> implement minimal correct changes, follow repo rules, and verify with focused tests/checks.
-**Review** -> switch to `reviewer` primary agent for non-trivial code changes before marking work complete.
+**Review** -> self-review non-trivial changes against repo rules, tests, security, design and accessibility; fix findings before marking work complete.
 **Never** make architectural decisions, change locked contracts, or add out-of-scope features without user approval.
-
-### Worktrees — decide and act autonomously
-
-```
-new feature / touches >3 files / any refactor → CREATE worktree
-single-file fix / typo / config tweak         → work in place
-```
-
-When YES: derive kebab name from task → run `powershell -ExecutionPolicy Bypass -File scripts/wt-new.ps1 -name <n>` → tell user to open the new path in OpenCode.
 
 ### Quality Gate
 
 ```
-plan -> build -> verify -> review -> fix findings -> complete
+plan -> build -> verify -> self-review -> fix findings -> complete
 ```
 
 For behavior changes, prefer test-first when practical. Never mark a task done with failing required checks.
@@ -78,14 +70,6 @@ For behavior changes, prefer test-first when practical. Never mark a task done w
 After **2 failed attempts**: stop trying, write to `.agents/failures.md`, summarize attempts.
 Then **research before attempt 3**: read the official sources (specs such as drafts.csswg.org, MDN, framework docs), browser/library bug trackers (bugzilla, crbug, bugs.webkit.org, GitHub issues), web-platform-tests / wpt.fyi, and the engine or library source when docs are thin. Prove the root cause with evidence (a minimal repro, injected CSS/JS, screenshots) before touching code, then bring the user the findings, sources and an evidence-backed fix, and ask for direction.
 Format: `## [DATE] [title] | file: X | error: Y | tried: A, B | hypothesis: Z`
-
-### Review Agent
-
-Use `reviewer` primary agent after meaningful code changes. Reviewer is read-only and checks repo rules, security, tests, design consistency, accessibility, and maintainability.
-
-### Subagents
-
-Use subagents only when main agents are poor fit or when narrow read-only search is enough. Prefer `plan`, `build`, and `reviewer` first.
 
 ---
 
@@ -134,7 +118,7 @@ Use subagents only when main agents are poor fit or when narrow read-only search
   Used as: `bg-[rgb(var(--background))]`, `text-[rgb(var(--foreground)/0.75)]`
 - **Opacity tokens:** Always `text-[rgb(var(--foreground)/N)]` (alpha INSIDE `rgb()`) — never `text-[rgb(var(--foreground))/N]` (compiles to invalid CSS, silently dropped) and never `text-white/N` (breaks light mode). Standardize: 0.6 for labels (AA on light background), 0.75 for body text. Keep `white`/`black` only on image overlays and the lightbox scrim.
 - **Meta labels:** `.mono-label` (monospace uppercase) for section labels, dates, colophon keys. `.dashed-rule` for section dividers, `.grid-backdrop` for the hero grid.
-- **Animation:** Entrance animations are CSS (`animate-fade-up`, `animate-fade-in` in `@theme`) so SSR HTML paints without JS. Pair `motion-safe:animate-fade-up motion-reduce:animate-fade-in`. Never SSR content at `opacity: 0` via Motion `initial`, never gate content on `whileInView`. Motion (`motion` package, import from `motion/react`) is only for exit animations (mobile menu), via `LazyMotion` + `m` (never `motion.*`; features load from `src/lib/motionFeatures.ts`); `<MotionConfig reducedMotion="user">` covers it. Route changes are view transitions (`defaultViewTransition`); an element morphing between pages must not sit inside a fade-up.
+- **Animation:** Entrance animations are CSS (`animate-fade-up`, `animate-fade-in` in `@theme`) so SSR HTML paints without JS. Pair `motion-safe:animate-fade-up motion-reduce:animate-fade-in`; never gate content on IntersectionObserver. There is no Motion/Framer runtime: the mobile menu uses CSS `clip-path` + opacity, icon swaps use CSS transitions, `DigitDemo` bars use `transform: scaleX()` + `@starting-style`, and the hero grid is canvas (`GridBackdrop`) with its own reduced-motion check. Route changes are native view transitions (`defaultViewTransition`); an element morphing between pages must not sit inside a fade-up, and the header `view-transition-name` applies only while `html:active-view-transition` matches.
 - **Custom layers:** `@layer base` (resets, typography), `@layer components` (mono-label, grid-backdrop, dashed-rule), `@layer utilities` (radial-glow)
 - **Responsive:** Mobile-first with `sm:`, `md:`, `lg:` breakpoints
 - **Dark + light themes:** tokens in `:root` and `[data-theme="light"]`; toggle in Header via `useTheme()`. Use the `light:` custom variant for theme-specific markup that must match the pre-hydration theme script (no flash).
@@ -196,12 +180,13 @@ src/
 
 ## RULES
 
-**Shell (Windows):** Never use `&&` — use `;` or separate commands. Always `powershell -ExecutionPolicy Bypass` for ps1 files.
+**Shell:** Linux/bash environment. Use normal bash chaining (`&&`, `;`); do not add PowerShell-only scripts.
 **Code:** Simplest solution. Minimal diff. Root causes only — no temp fixes.
 **Code:** Never nest interactive elements (`<button>` inside `<a>`). Use `getButtonClasses()` on `<Link>` or `<a>` directly.
 **Code:** Guard `<TanStackDevtools>` with `import.meta.env.DEV`. `<TanStackRouterDevtools>` auto-strips but the wrapper does not.
 **Tests:** Co-located (`module.test.ts`). Mock all external deps. Edge cases always.
-**Commits:** `git add .; git commit -m "..."`
+**Security:** Local Git hooks live in `.githooks/` (enable once with `git config core.hooksPath .githooks`). `pre-commit` scans staged files for secrets/private hosts and repo rule violations; `commit-msg` rejects co-author trailers. Run `pnpm security:check` / `pnpm rules:check` manually if needed. Never commit secrets, private hostnames/IPs, or credentials to this public repo.
+**Commits:** Stage specific files (avoid `git add .`); write plain messages. The `commit-msg` hook rejects co-author trailers.
 **Context:** Update `.agents/CONTEXT.md` at session end. This is project memory.
 **Preferences:** Store user workflow/style preferences in `.agents/PREFERENCES.md`.
 **Lessons:** After any user correction -> append to `.agents/lessons.md` immediately.
@@ -212,16 +197,18 @@ Skills → CLI → MCP → docs → ask user (last resort)
 
 ## SELF-MODIFICATION
 
-User asks to change agent behavior, workflow, skills, or preferences -> update `AGENTS.md`, `WORKFLOW.md`, `.agents/PREFERENCES.md`, or `.opencode/` files as appropriate.
+User asks to change agent behavior, workflow, skills, or preferences -> update `AGENTS.md` or `.agents/PREFERENCES.md` as appropriate.
 
 ---
 
-## SKILLS INDEX
+## SKILLS
 
-| File                          | Use when                                                   |
-| ----------------------------- | ---------------------------------------------------------- |
-| `code-review`                 | Review security, correctness, performance, maintainability |
-| `web-design-guidelines`       | Review UI, accessibility, and design consistency           |
-| `memory-management`           | Maintain local markdown memory and project context         |
-| `task-management`             | Maintain local markdown task lists                         |
-| `.opencode/agent/reviewer.md` | Read-only quality review primary agent                     |
+Skills are global (`~/.agents/skills`), not vendored in this repo. The required set is `.agents/skills.required.json`; check it at session start with `pnpm skills:check`. On a new machine install missing skills with `pnpm skills:install` (wraps `npx skills`) and restart the session:
+
+```bash
+pnpm skills:check
+pnpm skills:install
+npx skills update
+```
+
+The manifest is the source of truth for the required animation/UI skill set. Do not recreate `.agents/skills` or `skills-lock.json` in the repo.
