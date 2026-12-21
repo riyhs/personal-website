@@ -172,7 +172,7 @@ export default function Header() {
           <Link to="/" className="flex items-center gap-3" aria-label="Riyaldi home">
             <img src="/logo.svg" alt="" width={40} height={40} className="h-10 w-10 rounded-xl" />
             <div>
-              <p className="text-lg font-semibold text-[rgb(var(--foreground))]">Riyaldi</p>
+              <p className="text-2xl font-semibold text-[rgb(var(--foreground))]">Riyaldi</p>
             </div>
           </Link>
 

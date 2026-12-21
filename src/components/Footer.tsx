@@ -37,7 +37,7 @@ function ColophonItem({
 }) {
   return (
     <div className={`border-r border-b border-dashed border-[rgb(var(--foreground)/0.15)] p-4 ${className}`}>
-      <dt className="mono-label text-[0.65rem]">{label}</dt>
+      <dt className="mono-label">{label}</dt>
       <dd className="mt-2 font-mono text-sm text-[rgb(var(--foreground)/0.85)]">{children}</dd>
     </div>
   )

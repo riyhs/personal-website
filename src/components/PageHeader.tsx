@@ -17,7 +17,8 @@ interface PageHeaderProps {
   entrance?: boolean
   // One-time touch intro on the grid, used by the home page only
   introRipple?: boolean
-  // Blog detail shares one centred axis: 38rem prose + 2 x 20px padding
+  // Blog detail shares one centred axis: 38rem prose + 2 x 20px padding through tablet;
+  // 42.5rem prose + padding from lg to match the wider desktop reading column
   narrow?: boolean
 }
 
@@ -36,7 +37,7 @@ export function PageHeader({
   useEffect(() => {
     hasMountedHeader = true
   }, [])
-  const maxWidth = narrow ? 'max-w-[40.5rem]' : 'max-w-4xl'
+  const maxWidth = narrow ? 'max-w-[40.5rem] lg:max-w-[45rem]' : 'max-w-4xl'
   const leadClasses = leadClassName ? `lead-text mt-6 ${leadClassName}` : 'lead-text mt-6'
 
   return (

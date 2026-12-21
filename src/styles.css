@@ -5,6 +5,8 @@
 @import "@fontsource/literata/latin-400.css";
 @import "@fontsource/literata/latin-400-italic.css";
 @import "@fontsource/literata/latin-700.css";
+@import "@fontsource/jetbrains-mono/latin-400.css";
+@import "@fontsource/jetbrains-mono/latin-700.css";
 
 @custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
 
@@ -14,7 +16,7 @@
     BlinkMacSystemFont, sans-serif;
   --font-serif: "Literata", Georgia, "Times New Roman", serif;
   --font-mono:
-    ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   --text-md: 1rem;
   --text-lg: 1.618rem;
@@ -88,6 +90,10 @@ html:active-view-transition .site-header > div {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
@@ -126,6 +132,17 @@ html:active-view-transition .site-header > div {
   --input: 63 63 70;
   --ring: 250 250 250;
   --grid-hover: 74 222 128;
+  --code-highlight: rgb(250 250 250 / 0.08);
+  --code-highlight-word: rgb(250 250 250 / 0.18);
+  --code-diff-add: rgb(46 160 67 / 0.18);
+  --code-diff-remove: rgb(248 81 73 / 0.18);
+  --code-error: rgb(248 81 73 / 0.22);
+  --code-warning: rgb(210 153 34 / 0.22);
+  --code-info: rgb(56 139 253 / 0.18);
+  --callout-note: 56 139 253;
+  --callout-tip: 74 222 128;
+  --callout-warning: 210 153 34;
+  --callout-danger: 248 113 113;
   --glow-soft:
     radial-gradient(
       circle at 30% 20%,
@@ -163,6 +180,17 @@ html:active-view-transition .site-header > div {
   --input: 212 212 216;
   --ring: 9 9 11;
   --grid-hover: 22 163 74;
+  --code-highlight: rgb(0 0 0 / 0.06);
+  --code-highlight-word: rgb(0 0 0 / 0.12);
+  --code-diff-add: rgb(46 160 67 / 0.14);
+  --code-diff-remove: rgb(248 81 73 / 0.12);
+  --code-error: rgb(207 34 46 / 0.12);
+  --code-warning: rgb(180 130 30 / 0.16);
+  --code-info: rgb(9 105 218 / 0.12);
+  --callout-note: 9 105 218;
+  --callout-tip: 22 163 74;
+  --callout-warning: 154 103 0;
+  --callout-danger: 220 38 38;
   --shadow-soft: 0 10px 40px 0 rgb(0 0 0 / 0.06);
 }
 
@@ -201,6 +229,14 @@ html:active-view-transition .site-header > div {
     background-color: rgb(var(--background));
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
+  }
+
+  /* Smooth native anchor jumps (TOC, heading anchors). Gated on reduced motion; the
+     router keeps its own route/restoration scrolls instant via scrollRestorationBehavior. */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 
   body::before {
@@ -296,10 +332,11 @@ html:active-view-transition .site-header > div {
     color: rgb(var(--foreground));
   }
 
-  /* Blog prose. Literata at 18/19/20px with a 38rem measure: ~42 CPL on a
-     phone, ~68 on tablet, ~65 on desktop. The width is in rem, not ch: `ch`
-     is the width of "0" (11.6px at 20px), about 24% wider than the average
-     English glyph (9.3px), so `65ch` would actually set ~80 characters. */
+  /* Blog prose. Literata at even sizes only: 18px mobile/tablet, 20px desktop.
+     The measure stays 38rem through tablet (~42 CPL on a phone); at 64rem+ it opens
+     to 42.5rem (680px, matching Medium's desktop column) for ~66 CPL with Literata.
+     The width is in rem, not ch: `ch` is the width of "0" (11.6px at 20px), about
+     24% wider than the average English glyph, so `65ch` would set ~80 characters. */
   .mdx-content {
     max-width: 38rem;
     font-family: var(--font-serif);
@@ -308,14 +345,9 @@ html:active-view-transition .site-header > div {
     color: rgb(var(--reading-foreground));
   }
 
-  @media (min-width: 40rem) {
-    .mdx-content {
-      font-size: 1.1875rem;
-    }
-  }
-
   @media (min-width: 64rem) {
     .mdx-content {
+      max-width: 42.5rem;
       font-size: 1.25rem;
     }
   }
@@ -324,6 +356,39 @@ html:active-view-transition .site-header > div {
   .mdx-content h3 {
     margin-top: 2.5rem;
     margin-bottom: 1rem;
+    scroll-margin-top: calc(var(--header-height) + 1.5rem);
+  }
+
+  .mdx-content h2 {
+    font-size: 2rem;
+    line-height: 1.2;
+  }
+
+  .mdx-content h3 {
+    font-size: 1.5rem;
+    line-height: 1.25;
+  }
+
+  .mdx-content .heading-anchor {
+    margin-left: 0.35em;
+    color: rgb(var(--foreground) / 0.35);
+    text-decoration: none;
+    opacity: 0;
+    transition: opacity 150ms var(--ease-out);
+  }
+
+  .mdx-content h2:hover > .heading-anchor,
+  .mdx-content h3:hover > .heading-anchor,
+  .mdx-content h2:focus-within > .heading-anchor,
+  .mdx-content h3:focus-within > .heading-anchor,
+  .mdx-content .heading-anchor:focus-visible {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    .mdx-content .heading-anchor {
+      opacity: 0.5;
+    }
   }
 
   .mdx-content p,
@@ -366,44 +431,433 @@ html:active-view-transition .site-header > div {
   }
 
   .mdx-content pre {
-    background: rgb(12 12 16 / 0.9);
+    margin: 2rem 0;
     border: 1px solid rgb(var(--border));
-    border-radius: 1.25rem;
+    border-radius: var(--radius-lg);
     padding: 1.25rem;
     overflow-x: auto;
-    font-size: 0.9rem;
-    margin: 2rem 0;
+    font-family: var(--font-mono);
+    /* Even-px code scale: 12px block code, below the 16px small text step. */
+    font-size: 0.75rem;
+    line-height: 1.6;
   }
 
   .mdx-content pre code {
     background: transparent;
     padding: 0;
     border-radius: 0;
-    font-family: "Monaco", "Menlo", "Ubuntu Mono", monospace;
-    font-size: 0.9rem;
-    line-height: 1.5;
-    color: #c9d1d9;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.6;
+    color: inherit;
   }
 
-  /* Shiki syntax highlighting - preserve colors */
-  .mdx-content code {
+  /* Shiki transformers: full-width line highlights, diff, focus, error levels, words. */
+  .mdx-content pre .line {
+    display: inline-block;
+    min-width: 100%;
+  }
+
+  .mdx-content pre .line.highlighted {
+    background: var(--code-highlight);
+  }
+
+  .mdx-content pre .line.highlighted.error {
+    background: var(--code-error);
+    box-shadow: inset 2px 0 rgb(var(--callout-danger));
+  }
+
+  .mdx-content pre .line.highlighted.warning {
+    background: var(--code-warning);
+    box-shadow: inset 2px 0 rgb(var(--callout-warning));
+  }
+
+  .mdx-content pre .line.highlighted.info {
+    background: var(--code-info);
+    box-shadow: inset 2px 0 rgb(var(--callout-note));
+  }
+
+  .mdx-content pre .line.diff.add {
+    background: var(--code-diff-add);
+    box-shadow: inset 2px 0 rgb(var(--callout-tip));
+  }
+
+  .mdx-content pre .line.diff.remove {
+    background: var(--code-diff-remove);
+    box-shadow: inset 2px 0 rgb(var(--callout-danger));
+    opacity: 0.75;
+  }
+
+  .mdx-content pre.has-focused .line:not(.focused) {
+    filter: blur(0.08rem);
+    opacity: 0.65;
+  }
+
+  .mdx-content pre.has-focused:hover .line,
+  .mdx-content pre.has-focused:focus-within .line {
+    filter: none;
+    opacity: 1;
+  }
+
+  .mdx-content pre .highlighted-word {
+    background: var(--code-highlight-word);
+    border-radius: 0.15em;
+    padding: 0 0.12em;
+  }
+
+  /* Optional per-block line numbers via the `showLineNumbers` fence meta flag. */
+  .mdx-content pre[data-line-numbers] .line {
+    display: block;
+    min-width: 0;
+    min-height: 1.6em;
+    position: relative;
+    padding-left: 2.25rem;
+  }
+
+  .mdx-content pre[data-line-numbers] .line::before {
+    position: absolute;
+    left: 0;
+    width: 1.5rem;
+    text-align: right;
+    color: rgb(var(--foreground) / 0.35);
+    content: counter(line);
+    counter-increment: line;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .mdx-content pre[data-line-numbers] {
+    counter-reset: line;
+  }
+
+  /* Code block shell: title/language bar and copy button live outside <pre> so copying
+     and horizontal scrolling only affect the code itself. */
+  .mdx-content .code-block {
+    margin: 2rem 0;
+    border: 1px solid rgb(var(--border));
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: rgb(var(--card));
+  }
+
+  .mdx-content .code-block pre {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .mdx-content .code-block-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 12px 4px 20px;
+    border-bottom: 1px solid rgb(var(--foreground) / 0.1);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: rgb(var(--foreground) / 0.6);
+    user-select: none;
+  }
+
+  .mdx-content .code-block-language {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mdx-content .code-block-copy {
+    flex: none;
+    min-width: 4rem;
+    min-height: 2rem;
+    padding: 0 12px;
+    border: 1px solid rgb(var(--foreground) / 0.14);
+    border-radius: 6px;
+    background: transparent;
+    color: rgb(var(--foreground) / 0.7);
+    font: inherit;
+    font-size: 0.75rem;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      color 150ms var(--ease-out),
+      border-color 150ms var(--ease-out),
+      background-color 150ms var(--ease-out);
+  }
+
+  .mdx-content .code-block-copy:hover {
     color: rgb(var(--foreground));
+    border-color: rgb(var(--foreground) / 0.3);
+    background: rgb(var(--foreground) / 0.04);
   }
 
   .mdx-content :not(pre) > code {
-    padding: 0.15em 0.35em;
+    padding: 0.08em 0.3em;
     border-radius: var(--radius-xs);
-    background: rgb(var(--foreground) / 0.08);
+    background: rgb(var(--foreground) / 0.06);
+    color: rgb(var(--foreground));
     font-family: var(--font-mono);
-    font-size: 0.875em;
+    /* Even-px inline scale: 16px in prose, dropping to 14px inside callouts and tables. */
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.4;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
 
-  .mdx-content pre :where(code) {
+  .mdx-content .mdx-callout-content :not(pre) > code,
+  .mdx-content th :not(pre) > code,
+  .mdx-content td :not(pre) > code {
+    font-size: 14px;
+  }
+
+  /* Inline Shiki output lives inside prose (p, li, blockquote), never inside the
+     `.code-block` wrapper — excluding that wrapper keeps block <pre> padding intact. */
+  .mdx-content :not(pre):not(.code-block) > .shiki {
+    display: inline;
+    background: transparent;
+    padding: 0;
+    border-radius: 0;
+  }
+
+  /* Quiet card: a subtle neutral lift, hairline edge and generous padding. The semantic
+     colour stays in the small icon, so the card reads as part of the page chrome. */
+  .mdx-content .mdx-callout {
+    --callout: var(--callout-note);
+    margin: 32px 0;
+    padding: 20px 24px;
+    border: 1px solid rgb(var(--foreground) / 0.08);
+    border-radius: var(--radius-lg);
+    background: rgb(var(--foreground) / 0.035);
+    font-family: var(--font-sans);
+  }
+
+  @media (max-width: 39.99rem) {
+    .mdx-content .mdx-callout {
+      padding: 16px 20px;
+    }
+  }
+
+  .mdx-content .mdx-callout-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mdx-content .mdx-callout[data-type='tip'] {
+    --callout: var(--callout-tip);
+  }
+
+  .mdx-content .mdx-callout[data-type='warning'] {
+    --callout: var(--callout-warning);
+  }
+
+  .mdx-content .mdx-callout[data-type='danger'] {
+    --callout: var(--callout-danger);
+  }
+
+  .mdx-content .mdx-callout-icon {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    color: rgb(var(--callout));
+  }
+
+  .mdx-content .mdx-callout-title {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    color: rgb(var(--foreground));
+  }
+
+  .mdx-content .mdx-callout-content {
+    margin-top: 8px;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.55;
+    color: rgb(var(--reading-foreground));
+  }
+
+  .mdx-content .mdx-callout-content > :first-child {
+    margin-top: 0;
+  }
+
+  .mdx-content .mdx-callout-content > :last-child {
+    margin-bottom: 0;
+  }
+
+  .mdx-content .mdx-callout-content p,
+  .mdx-content .mdx-callout-content li {
+    font-size: inherit;
+    line-height: inherit;
     color: inherit;
   }
 
-  .mdx-content pre span {
-    color: inherit;
+  .mdx-content .mdx-callout-content p {
+    margin-block: 0.5em;
+  }
+
+  .mdx-content .mdx-callout-content ul,
+  .mdx-content .mdx-callout-content ol {
+    margin-block: 0.5em;
+    padding-left: 1.25em;
+  }
+
+  .mdx-content .mdx-figure {
+    margin: 32px 0;
+  }
+
+  .mdx-content .mdx-figure-image {
+    width: 100%;
+    height: auto;
+    border: 1px solid rgb(var(--border));
+    border-radius: var(--radius-lg);
+    background: rgb(var(--card));
+  }
+
+  .mdx-content .mdx-figure-caption {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 12px;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: rgb(var(--reading-foreground) / 0.75);
+  }
+
+  .mdx-content .mdx-figure-credit {
+    font-size: 0.75rem;
+    color: rgb(var(--foreground) / 0.55);
+  }
+
+  .mdx-content .mdx-figure-credit a {
+    text-decoration-color: rgb(var(--foreground) / 0.3);
+  }
+
+  /* Table of contents uses the same quiet card language as the callout: neutral lift,
+     hairline border, 16px radius. One column at all widths; mobile stays a disclosure. */
+  .mdx-toc {
+    margin: 16px 0 32px;
+    padding: 20px 24px;
+    border: 1px solid rgb(var(--foreground) / 0.08);
+    border-radius: var(--radius-lg);
+    background: rgb(var(--foreground) / 0.035);
+    font-family: var(--font-sans);
+  }
+
+  @media (max-width: 39.99rem) {
+    .mdx-toc {
+      padding: 16px 20px;
+    }
+  }
+
+  .mdx-toc-title {
+    margin: 0 0 12px;
+  }
+
+  .mdx-toc-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: rgb(var(--foreground) / 0.6);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .mdx-toc-chevron {
+    transition: transform 150ms var(--ease-out);
+  }
+
+  .mdx-toc-toggle[aria-expanded='true'] .mdx-toc-chevron {
+    transform: rotate(180deg);
+  }
+
+  .mdx-toc-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mdx-toc-list li {
+    margin-bottom: 4px;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    break-inside: avoid;
+  }
+
+  @media (max-width: 39.99rem) {
+    .mdx-toc-list {
+      margin-top: 12px;
+    }
+  }
+
+  .mdx-toc-depth-3 {
+    padding-left: 16px;
+  }
+
+  .mdx-toc-link {
+    display: inline-block;
+    color: rgb(var(--reading-foreground));
+    font-size: 0.875rem;
+    line-height: 1.45;
+    text-decoration: none;
+    text-underline-offset: 2px;
+  }
+
+  .mdx-toc-link:hover {
+    color: rgb(var(--foreground));
+    text-decoration: underline;
+  }
+
+  .mdx-content .mdx-table-wrap {
+    max-width: 100%;
+    margin-block: 2rem;
+    overflow-x: auto;
+  }
+
+  .mdx-content .mdx-table-wrap table {
+    min-width: 100%;
+    margin-block: 0;
+  }
+
+  .mdx-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-block: 2rem;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  .mdx-content th,
+  .mdx-content td {
+    border: 1px solid rgb(var(--foreground) / 0.1);
+    padding: 8px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .mdx-content th {
+    font-weight: 600;
+    background: rgb(var(--foreground) / 0.03);
+  }
+
+  .mdx-content li.task-list-item {
+    list-style: none;
+    margin-left: -0.9em;
+  }
+
+  .mdx-content del {
+    opacity: 0.7;
   }
 
   .mdx-content a {
@@ -450,17 +904,12 @@ html:active-view-transition .site-header > div {
     color: rgb(var(--reading-foreground));
   }
 
-  /* Blog detail excerpt: same Literata scale as the prose */
+  /* Blog detail excerpt: same even Literata scale and measure as the prose (18px / 20px) */
   .prose-lead {
+    max-width: 42.5rem;
     font-family: var(--font-serif);
     font-size: 1.125rem;
     line-height: 1.7;
-  }
-
-  @media (min-width: 40rem) {
-    .prose-lead {
-      font-size: 1.1875rem;
-    }
   }
 
   @media (min-width: 64rem) {
