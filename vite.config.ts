@@ -10,7 +10,6 @@ import { nitro } from 'nitro/vite'
 import mdx from '@mdx-js/rollup'
 import rehypeShiki from '@shikijs/rehype'
 import remarkFrontmatter from 'remark-frontmatter'
-import remarkMdxFrontmatter from 'remark-mdx-frontmatter'
 import { parse as parseYaml } from 'yaml'
 
 const isTest = Boolean(process.env.VITEST)
@@ -59,10 +58,7 @@ const config = defineConfig({
     !isTest && nitro(),
     mdxFrontmatter(),
     mdx({
-      remarkPlugins: [
-        remarkFrontmatter,
-        [remarkMdxFrontmatter, { name: 'frontmatter' }]
-      ],
+      remarkPlugins: [remarkFrontmatter],
       rehypePlugins: [
         [
           rehypeShiki,
