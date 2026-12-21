@@ -9,5 +9,5 @@
 - Prefer minimal diffs and direct fixes over broad rewrites.
 - Preserve current codebase style unless user asks for redesign.
 - Never add a `Co-Authored-By` (or any co-author) trailer to commits.
-- Tailscale previews always use port `6677` (`http://johor.ison-mintaka.ts.net:6677`), never `6666` — browsers block 6666 as an unsafe port.
+- Tailscale previews always use port `6677` (`http://<tailscale-host>:6677`), never `6666` — browsers block 6666 as an unsafe port.
 - Stop preview servers after merging to `main`; do not leave preview processes running.
