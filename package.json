@@ -10,7 +10,9 @@
     "serve": "vite preview",
     "test": "vitest run",
     "skills:check": "node scripts/check-skills.mjs",
-    "skills:install": "node scripts/install-skills.mjs"
+    "skills:install": "node scripts/install-skills.mjs",
+    "security:check": "node scripts/check-public-safety.mjs",
+    "rules:check": "node scripts/check-repo-rules.mjs"
   },
   "dependencies": {
     "@fontsource/literata": "^5.3.1",

@@ -1,0 +1,9 @@
+#!/bin/sh
+# Local commit-message guard: never allow co-author trailers.
+set -eu
+message_file="$1"
+
+if grep -Eiq '^[[:space:]]*co-authored-by[[:space:]]*:' "$message_file"; then
+  echo "✗ Commit message must not contain a Co-authored-by trailer." >&2
+  exit 1
+fi

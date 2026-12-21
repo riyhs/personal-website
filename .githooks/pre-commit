@@ -1,0 +1,5 @@
+#!/bin/sh
+# Local pre-commit guard: scans the staged index before the commit is created.
+set -eu
+node scripts/check-public-safety.mjs --staged
+node scripts/check-repo-rules.mjs
