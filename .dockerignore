@@ -1,8 +1,16 @@
 node_modules
 npm-debug.log
 .git
+.githooks
 .gitignore
 README.md
+AGENTS.md
+DESIGN.md
+.agents
+tasks
+tests
+.github
+public/sitemap.xml
 .DS_Store
 .vscode
 .idea

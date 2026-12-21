@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev --port 3000",
-    "build": "vite build && node scripts/generate-sitemap.mjs",
+    "build": "node scripts/generate-sitemap.mjs && vite build",
     "build:only": "vite build",
     "sitemap": "node scripts/generate-sitemap.mjs",
     "serve": "vite preview",
