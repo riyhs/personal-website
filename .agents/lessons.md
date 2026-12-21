@@ -352,3 +352,181 @@ Run the scan in a local pre-commit hook against the staged index (`.githooks/pre
 
 ### Rule
 For a public repo, gate sensitive-data checks locally before commit on staged content; CI is not a substitute for preventing the commit.
+
+## 2026-12-21 Code text still rendered in Monaco -> Self-host the font named in CSS tokens
+
+### Problem
+`--font-mono` listed JetBrains Mono, but the webfont was never installed and `.mdx-content pre code` hardcoded `"Monaco", "Menlo", "Ubuntu Mono", monospace`, so code blocks and labels never used JetBrains Mono.
+
+### Fix
+Added `@fontsource/jetbrains-mono` (latin 400/700) imports, put `"JetBrains Mono"` first in `--font-mono`, and made `.mdx-content pre`/`pre code` use `var(--font-mono)`. Verified in headless Chromium: computed font-family matches and `document.fonts.check('400 16px "JetBrains Mono"')` is true.
+
+### Rule
+A font named in a CSS fallback list is not loaded unless the package/`@font-face` exists. Every code/label surface must use the same token; verify computed font-family and font loading in a browser, not just the CSS text.
+
+## 2026-12-21 Dynamic route suffix `.md` generated an invalid param name -> Handle suffix in the existing route handler
+
+### Problem
+`src/routes/blog_.$slug[.]md.ts` generated a `/blog/$slug.md` route whose param name was `slug.md`, producing `Invalid param name "slug.md"` and breaking typed params.
+
+### Fix
+Removed the separate file route. The `/blog/$slug` route now has a `server.handlers.GET` that checks `params.slug.endsWith('.md')`: if so serves markdown from the stripped slug (404 when missing), otherwise calls `next()` to let the normal SSR page render. Verified `/blog/hello-world` 200 HTML, `/blog/hello-world.md` 200 markdown, `/blog/missing.md` 404.
+
+### Rule
+TanStack Router file routes do not support a dynamic segment with a literal suffix inside one segment. Handle suffix matching in a server handler on the existing dynamic route and call `next()` for normal renders.
+
+## 2026-12-21 MDX ignored `?raw` imports -> Use a virtual id ending in `.js`
+
+### Problem
+`import.meta.glob(..., { query: '?raw' })` on `.mdx` files returned compiled MDX components (`raw.replace is not a function`); the MDX plugin strips queries and compiles the file anyway.
+
+### Fix
+Added the `mdxSource` Vite plugin resolving `*.mdx?source` to `\0<file>.source.js` and returning the raw file string. The `?source` glob only feeds the server markdown endpoint; verified raw markdown does not appear in the client bundle.
+
+### Rule
+For non-MDX interpretations of `.mdx` files, give the virtual module an id that does not end in `.mdx` (same pattern as `?frontmatter`), and check the client bundle to confirm raw content did not leak.
+
+## 2026-12-21 Explicit fence languages must keep working for new posts -> Lazy all bundled grammars
+
+### User requirement
+`hello-world.mdx` uses `c++`, and future posts may name other languages; the Shiki config must not silently whitelist only current ones.
+
+### Fix
+`langs: []` + `lazy: true` with `defaultLanguage`/`fallbackLanguage: 'text'` and `onFallback` warning. Verified `c++`, `python`, and `ts` highlight via a temporary probe post (removed after verification); an unknown fence logged a fallback warning and rendered as plain text. Build also dropped to ~6.6s from ~12.7s.
+
+### Rule
+Prefer lazy-loading Shiki's full bundled language map over a static language whitelist unless build-time size requires an explicit list.
+
+## 2026-12-21 Code block had no padding -> Inline `:not(pre) > .shiki` matched the block wrapper
+
+### User correction
+The code screenshot showed code text touching the card edge with no padding.
+
+### Root cause
+The inline-code reset `.mdx-content :not(pre) > .shiki` also matched `.code-block > pre.shiki`: the wrapper `div.code-block` is `:not(pre)` and its direct child `<pre>` is `.shiki`. That rule won on specificity and set `padding: 0; display: inline`.
+
+### Fix
+Scoped the inline rule to `.mdx-content :not(pre):not(.code-block) > .shiki`. Verified in Chromium: every `.code-block pre` computes `padding: 20px 20px 20px 20px`, code text left-aligns with the code-bar label (`leftDiff = 0`), and top gap is 20px.
+
+### Rule
+Never assume a `:not(pre)` parent guard excludes block code when a wrapper element sits between prose and `<pre>`. Verify computed styles and alignment in a browser after styling Shiki output.
+
+## 2026-12-21 Devtools fonts emitted into production -> Lazy-load devtools only in DEV
+
+### Root cause
+`AppDevtools` imported `@tanstack/react-devtools` statically at module load; even with a runtime `if (!import.meta.env.DEV) return null`, the bundler pulled `@tanstack/devtools-ui` fonts (`Inter-latin`, `BricolageGrotesque`) into the production server asset manifest.
+
+### Fix
+Removed the static import from `__root.tsx`, created a `import.meta.env.DEV ? lazy(() => import('../components/AppDevtools')...) : null` component wrapped in `<Suspense>`, and verified a clean build has no unreferenced fonts in `.output/public/assets`.
+
+### Rule
+Dev-only UI with heavy assets must be loaded via a build-time-guarded dynamic import, not only a runtime early return.
+
+## 2026-12-21 Mobile page widened to 405px -> Wrap wide GFM tables in an overflow container
+
+### Root cause
+The example post's 3-column GFM table rendered at 385px inside a 350px prose column, expanding the mobile layout viewport.
+
+### Fix
+Added `<MdxTable>` registered as the MDX `table` component, wrapping tables in `.mdx-table-wrap` with `overflow-x: auto; max-width: 100%`. Verified at 390px viewport: `innerWidth === scrollWidth === 390`, table wrapper 350px/client 350/scroll 385, and no page-level horizontal overflow.
+
+### Rule
+Tables with code-heavy cells need a wrapper scroll container inside the prose measure; test mobile `document.documentElement.scrollWidth`, not only visual width.
+
+## 2026-12-21 Callout cards still read sloppy after the first pass -> semantic color as a rule/icon, not a tinted box
+
+### User correction
+The four callouts still felt like sloppy colored cards; inline monospace in the "Notation markers" paragraph felt oversized against the serif prose.
+
+### Root cause
+First pass kept a full tinted fill per semantic type plus 3px coloured border and 18px stroke-2 icon, so four stacked callouts became the loudest color mass on the page. Inline code inherited 0.875em of 20px prose (17.5px) with an 8% pill and prose line-height, making pills oversized and dense. Code blocks were 14.4px.
+
+### Fix
+Callouts now use a neutral lifted surface (`foreground/0.03`), hairline border, 12px radius, 16px/20px padding, 15px text, and only a 2px semantic left rule + 16px stroke-1.5 icon carry colour. Code blocks dropped ~2px to 0.78rem (12.48px, line-height 1.6); inline code is `max(12px, 0.78em)` (15.6px desktop / 14.04px mobile) with 6% background, tighter padding/line-height and `box-decoration-break: clone`. TOC became a hairline index (192px desktop, mobile disclosure starting content at y≈692).
+
+### Rule
+Semantic colour should live in the smallest carrier that still carries meaning (icon + rule), not the whole card surface. Mono inline code needs a size floor and reduced padding/background; verify computed px sizes and mobile start-of-content in Chromium after type changes.
+
+## 2026-12-21 Callout left rule still read slop -> hairline-separated editorial note, no card
+
+### User correction
+Even the neutral callout card with a 2px semantic left rule was still sloppy: "the border in left is so slop, redesign it." The TOC was explicitly fine and left alone.
+
+### Fix
+Removed the card entirely for callouts: transparent background, no radius, no border except a single top hairline at `foreground/0.12`, 16px top padding, 32px vertical margin. Semantic colour now lives only in the 16px/1.5-stroke icon. Verified computed `border-left: 0px`, `border-radius: 0px`, transparent bg in dark/light and mobile.
+
+### Rule
+For editorial notes, spacing + one hairline + typographic alignment is enough structure; avoid left-accent alert cards and tinted boxes. When specific chrome is rejected, remove the chrome rather than restyling it subtly.
+
+## 2026-12-21 Final callout resolution -> quiet neutral card, inline icon/title, no accent rule
+
+### User direction
+After the hairline-only note, the user wanted the card back: "i still like the card, but make it more modern simple and elegance, not sloppy."
+
+### Final design
+Neutral lifted surface `foreground/0.035` on the page, 1px `foreground/0.08` hairline border, 16px radius, 32px vertical margin, `20px 24px` padding (`16px 20px` mobile). Header is a flex row with the 16px / 1.5-stroke semantic icon inline with a 15px/600 title (8px gap); body is 15px sans, 8px below and aligned to the card's padding rather than indented under the icon. No left rule, no tinted fill, no badge. Verified dark/light/mobile; tests 82/82 and build pass.
+
+### Rule
+Modern card craft here came from surface subtlety + alignment + whitespace, not decoration. Remove accent bars and colour fills first; keep colour in the smallest semantic carrier (icon).
+
+## 2026-12-21 TOC: match callout card style, one column only
+
+### User direction
+"make the 'on this page' section using the same card style" then "dont make it 2 column, make it one column."
+
+### Final design
+`.mdx-toc` now matches `.mdx-callout` exactly in card treatment: `foreground/0.035` neutral surface, `foreground/0.08` hairline, 16px radius, `20px 24px` desktop padding (`16px 20px` mobile). Removed the `columns: 2` media query so the nested h2/h3 list reads top-to-bottom in one column on all widths; mobile disclosure still collapses to a 51px card.
+
+### Rule
+When aligning a second component to a card style, reuse the exact surface/border/radius/padding tokens; keep its content-specific layout (TOC hierarchy) single-column unless requested otherwise.
+
+## 2026-12-21 Blog typography had odd/fractional sizes -> explicit even-px scale
+
+### User correction
+Too many font sizes on the blog page; wanted all sizes even, 15→16, 13→14, and less variety.
+
+### Root cause
+Fractional rem sizes from the site's golden-ratio scale leaked into blog UI: base h2 2.618rem (41.89px), h3 1.618rem (25.89px), header logo `text-lg` (25.89px), footer keys `0.65rem` (10.4px), prose 19px tablet step, callout/table 15px, figure caption 13px, code 12.48px, inline code 15.6px, plus floor 12px inside cards.
+
+### Fix
+Even-only scale on blog pages: 12 meta/tags/code block/footer dt, 14 TOC/figure caption/inline code in callout+table, 16 callouts/table/inline prose code/UI body, 18 mobile prose/lead, 20 desktop prose/list titles, 24 h3/header logo, 32 MDX h2, 36/48 h1 mobile/desktop. Removed 19px prose breakpoint; code block 12px; inline code base 16px with 14px override inside callout/table. Playwright computed audit on `/blog`, `/blog/example`, `/blog/tag/coding` at 1280 and 390 showed only those 9 sizes, all even integers.
+
+### Rule
+Audit computed `font-size` (px) on the real pages, not just CSS declarations: inherited base rules and overridden Tailwind tokens produce odd values. Use explicit even px/rem steps for new blog chrome; avoid fractional rem and extra 1px breakpoints.
+
+## 2026-12-21 Post nav hover background + smooth scrolling
+
+### User direction
+Remove the background change when the previous post is hovered; add smooth scrolling, applying Emil animation principles.
+
+### Decisions
+- Previous/next post links are `group block p-2` with only `group-hover:underline` on the title; removed `hover:bg`, `transition-colors`, `rounded-xl`. Hover is a frequent list-navigation surface, so an extra background box was decorative noise; underline already signals the link.
+- Smooth scrolling uses native CSS `html { scroll-behavior: smooth }` gated inside `@media (prefers-reduced-motion: no-preference)`, with explicit `auto` under `reduce`. No JS scroll hijack (keyboard/wheel unaffected).
+- Set `scrollRestorationBehavior: 'instant'` in `createRouter` so only in-page anchors (TOC/heading links) glide; route changes and history restore snap and don't fight view-transition cross-fades.
+
+### Verification
+Playwright: `getComputedStyle(html).scrollBehavior` = `smooth` normal / `auto` reduced; TOC click sampled intermediate scrollY normal, instant jump reduced; post-nav hover background stays `rgba(0, 0, 0, 0)` with title underline; route navigation scrolls to 0 immediately.
+
+## 2026-12-21 Desktop reading width: research Medium, then widen to 680px
+
+### Research
+Measured Medium articles at 1024/1280/1440: 680px column, 20px/32px Source Serif Pro, letter-spacing -0.06px, ~72 chars/line incl. spaces. Current blog was 608px content (40.5rem wrapper - 2x20px padding), 20px/34px Literata, ~61 chars/line. Literata avg glyph advance 9.64px vs Source Serif Pro 8.63px at 20px, so Medium's column holds ~11% more glyphs per px. Butterick's Practical Typography recommends 45–90 chars incl. spaces; both were valid, and 680px with Literata lands at ~66 (near the comfortable middle).
+
+### Change
+Desktop-only at `lg` (64rem): article wrapper `max-w-[40.5rem] lg:max-w-[45rem]`, `.mdx-content` and `.prose-lead` max-width `42.5rem` at `min-width: 64rem`, PageHeader narrow `max-w-[40.5rem] lg:max-w-[45rem]`. Mobile 390 and tablet 768 retain the 38rem/40.5rem measure; all inner groups measured 680px at 1024/1280/1440 (header, lead, TOC, callout, code, nav), no overflow.
+
+### Rule
+Take the reason (width) not the whole look (font/leading). Compare character counts, not just container pixels: a wider font changes line length. Scope responsive column changes with the same breakpoint as the prose size.
+
+## 2026-12-21 Removing an MDX post: stale Vitest module cache + decouple tests from demo content
+
+### Issue
+After moving `src/content/blog/example.mdx` to the Obsidian vault, `pnpm test` failed in `llms.test.ts` and `postMarkdown.test.ts` with `ENOENT: ... example.mdx` even though `listPosts()` saw only hello-world. Vitest 5's filesystem module cache (`node_modules/.vitest-cache`) held the transformed `import.meta.glob('.../*.mdx')` module list from before the delete. Deleting `node_modules/.vite` alone did not fix it.
+
+### Fix
+- `pnpm vitest --clearCache` clears both results cache and fs module cache; tests then 78/78 passed.
+- Replaced example-specific assertions with synthetic fixtures/real hello-world coverage: blog navigation uses synthetic posts, tags/navigation tests assert the single real post, TOC covers inline fixture/fences, llms-full asserts hello-world code content, MdxFigure uses a generic sample path.
+- Example + `example-code.webp` moved to `~/obsidian-vault/Hermes/Personal Website/Blog Post Template.md` / `example-code.webp`; build output verified 1 post, 3 tag pages, 1 OG image, 11 sitemap routes, `/blog/example` 404.
+
+### Rule
+When deleting/renaming files matched by `import.meta.glob` in Vitest, run `pnpm vitest --clearCache` if stale ENOENT errors appear. Keep repo tests on real published content + synthetic fixtures, never on a showcase post that can move out.

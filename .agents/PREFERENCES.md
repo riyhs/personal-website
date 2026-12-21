@@ -11,3 +11,12 @@
 - Stop preview servers after merging to `main`; do not leave preview processes running.
 - Skills live globally in `~/.agents/skills`, never vendored in the repo. Run `pnpm skills:check` at session start; install missing skills with `pnpm skills:install` and restart the session.
 - Local Git hooks gate staged changes: `.githooks/pre-commit` checks public safety + repo rules, and `.githooks/commit-msg` rejects co-author trailers. Enable once with `git config core.hooksPath .githooks`. Run `pnpm security:check` / `pnpm rules:check` manually if needed. Never commit secrets or private hostnames/IPs to this public repo.
+- Track every recommendation from a review/audit in `tasks/todo.md`: mark done items and keep follow-ups as open checkboxes so nothing is lost.
+- Third-party images in blog posts: download locally when practical and include Medium-style attribution via `<Figure>` credit ("Photo by Author on Source").
+- Blog callouts: quiet neutral cards with hairline border and 16px radius, icon inline with title, semantic colour only on the icon; no left accent rule or tinted fills. Code text should sit ~2px below prose size, with lighter inline-code pills.
+- TOC uses the same quiet card style as callouts, in one column (never 2 columns); mobile uses a disclosure.
+- Blog typography: even pixel sizes only, limited scale 12/14/16/18/20/24/32/36/48; 15→16, 13→14. Audit computed sizes across desktop and mobile.
+- Previous/next post links: underline title on hover only; no background hover box or card tint.
+- Smooth scrolling: native CSS for in-page anchors only, disabled under `prefers-reduced-motion`; route/restoration scrolls stay instant.
+- Blog detail width: 350px mobile / 608px tablet, 680px content on desktop (`lg`+) at 20px Literata (~66 CPL); match Medium width but not its tighter leading or Source Serif.
+- Blog example/template lives in Obsidian at `~/obsidian-vault/Hermes/Personal Website/Blog Post Template.md` (with `example-code.webp`), not as a synthetic post in the repo.

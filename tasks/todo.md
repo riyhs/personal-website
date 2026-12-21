@@ -1,23 +1,62 @@
 # TODO
 
 > Current tasks. Agent marks [x] as done. Plan -> Build -> Verify -> Review is the master workflow.
+> Every item from the blog review is tracked here so nothing is lost.
 
 ## ACTIVE
 
-Branch: `chore/project-cleanup` — repo cleanup, skill bootstrap, public-safety audit
+Branch: `feat/blog-shiki-seo` — blog Shiki / SEO / MDX improvements + completion pass (example template lives in Obsidian vault, not the repo)
 
-- [x] 1. Phase 1: remove dead scripts/tests/config/assets, repo-local skills, unused deps; keep `@playwright/test` for ad-hoc browser checks
-- [x] 2. Phase 2: generate sitemap before Vite build, untrack/ignore it, make lastmod deterministic; update CI/Docker; prune merged branches
-- [x] 3. Phase 3: delete OpenCode config + `WORKFLOW.md`; align `AGENTS.md`, `.agents/PREFERENCES.md`, `README.md`, `CONTEXT.md`, `lessons.md` with current workflow
-- [x] 4. Add `.agents/skills.required.json` + `pnpm skills:check` / `pnpm skills:install`; test missing/all-present cases
-- [x] 5. Audit global skills; archive/remove `animate-expo`, `write-swift`, `vastai-sdk`; keep `ask-sonner` because Sonner is used in lab/studio and takodam
-- [x] 6. Add `pnpm security:check` + local pre-commit hook; remove CI scan; redact Tailscale host details; verify staged secret detection in temp repo
-- [x] 7. Add repo-rules pre-commit checks + commit-msg co-author guard; verify forbidden path, CSS/Tailwind, and commit-message cases
-- [ ] 8. User review and merge cleanup branch (commits created)
-- [ ] 9. Dependency audit follow-up (`pnpm audit --prod`: 2 critical, 13 high, 5 moderate, 2 low)
-- [ ] 10. Real-phone check (safe areas in standalone Safari, tap/highlight feel, status bar colour) via Tailscale `:6677`
-- [ ] 11. Confirm team permission to redistribute the Bangkit model weights (AritmaPlay repos have no LICENSE)
-- [x] 12. Final preview running on Tailscale `:6677`; all core routes + sitemap verified (200)
+### Shiki + code blocks
+
+- [x] 1. Bump `@shikijs/rehype` to `4.6.1` (allowed by 1-day rule) and add `@shikijs/transformers@4.6.1`
+- [x] 2. Shiki config: lazy-load any explicitly stated fence language (`langs: []` + `lazy: true`), `defaultLanguage`/`fallbackLanguage: 'text'` + `onFallback` warning, `addLanguageClass`, inline code `{:lang}`
+- [x] 3. Dual light/dark Shiki themes (`github-light-default` / `github-dark-default`, `defaultColor: 'light-dark()'`) + clean `.mdx-content` CSS so light mode works
+- [x] 4. Transformers: meta highlight/words, notation diff/highlight/focus/error/word highlight, custom meta title/language attributes; CSS for all
+- [x] 5. Code block UI: title/language bar + copy button via MDX `pre` component; verify keyboard/click copy
+- [x] 6. JetBrains Mono: add `@fontsource/jetbrains-mono` (400/700 latin), put it first in `--font-mono`, remove hardcoded Monaco in `.mdx-content pre code`; verify computed font
+
+### SEO / discovery
+
+- [x] 7. BlogPosting JSON-LD enriched (`image`, `url`, `dateModified` from optional `updated`, `inLanguage`, `isPartOf` Blog, author `@id`, publisher logo) + `BreadcrumbList` + `/blog` Blog schema
+- [x] 8. Article OG/Twitter meta: `article:published_time`, `article:author`, `article:tag`, `og:image:width/height/type`, per-post `twitter:image:alt`
+- [x] 9. RSS feed `/rss.xml` route + `buildRssFeed` helper + root `<link rel="alternate">` + tests
+- [x] 10. Frontmatter validation + optional `updated` + `readingTime` fallback in `mdxFrontmatter` plugin; tests
+- [x] 11. Add per-post Markdown endpoint (`/blog/<slug>.md`) + link from `llms.txt`/`index.md` if practical now
+
+### MDX / content / DX
+
+- [x] 12. `remark-gfm`, `rehype-slug`, `rehype-autolink-headings` + heading anchor CSS
+- [x] 13. MDX external-link component (`rel="noreferrer"`, `target="_blank"`) wired through MDX components
+- [x] 14. Blog index empty state when there are 0 posts
+- [x] 15. Tests: feed, SEO helper/schema, frontmatter validation, code block rendering; full typecheck/build/preview verification
+- [x] 16. Update `.agents/CONTEXT.md` and `.agents/lessons.md` (if corrections); preview running on `:6677` for review
+- [x] 17. Unslop polish pass on the new blog chrome: quiet neutral callout cards: hairline border, 16px radius, icon inline with title, semantic colour only on icon (no left rule or tint), TOC card matching callouts (one column, collapsible mobile), 12/16px radii + 4px spacing, 32px copy control, quiet related list deduped from adjacent posts, tag archive copy/self-link fixes, code block 12.48px and inline code ~15.6px (12px floor)
+- [x] 18. Even-px blog typography pass: 15→16, 13→14, 12.48→12, 15.6→16, 41.89/25.89 headings→32/24, prose 19px removed, code inline 14px inside callouts/tables, header wordmark 24px, footer keys 12px; unique rendered sizes 12/14/16/18/20/24/32/36/48 only
+- [x] 19. Blog interactions polish: removed hover background from previous/next post links (underline title remains); added reduced-motion-aware smooth scrolling for in-page anchors (TOC/headings) while router route/restoration scrolls stay instant (`scrollRestorationBehavior: 'instant'`)
+- [x] 20. Desktop reading-column width: studied Medium (680px / 20px Source Serif Pro / 32px leading; ~72 chars) vs blog (608px / 20px Literata / 34px; ~61 chars); widened desktop-only at `lg` to 680px content (`max-w-[45rem]` wrapper, `42.5rem` prose/lead, matching PageHeader axis); measured ~66 CPL at 1024/1280/1440, mobile 390 and tablet 768 unchanged at 350/608
+- [x] 21. Moved the MDX example post + credited image out of the repo to Obsidian (`~/obsidian-vault/Hermes/Personal Website/Blog Post Template.md` + `example-code.webp`); updated tests to use real hello-world/synthetic fixtures; build now has 1 post, 3 tag pages, 11 sitemap routes, 78 tests
+
+- [ ] 22. Review final preview on `:6677`, merge `feat/blog-shiki-seo` to `main`, then stop the preview server
+
+### Tracked follow-ups (not blocking this pass)
+
+- [x] F1. Per-post OG images (build-time 1200x630 cards via `scripts/generate-og-images.mjs`, wired into meta/JSON-LD and ignored under `public/og/`)
+- [x] F2. Tag pages (`/blog/tag/$tag`), clickable tag links on list/post pages, sitemap entries, `CollectionPage`/`ItemList` schema
+- [x] F3. `llms-full.txt` with full post text + link from `llms.txt` and tests
+- [x] F4. MDX `<Callout>` types, `<Figure>` with Medium-style credit links, responsive `<MdxTable>` wrapper, example image asset with credit
+- [x] F5. Build-time table of contents from headings (`?toc` plugin, `github-slugger` ids matching `rehype-slug`), shown for posts with 3+ headings
+- [x] F6. Previous/next navigation and related posts by shared tags, plus tests
+- [ ] F7. Upgrade Shiki to `4.7.0` after the 1-day release-age window (published 2026-12-21 02:31 UTC; blocked until 2026-12-22 02:31 UTC by `.npmrc` `minimumReleaseAge: 1d`)
+- [x] F8a. Optional: line numbers per code block via fence meta `showLineNumbers` + CSS gutter (copy stays clean)
+- [ ] F8b. Optional: Twoslash for TS posts (deferred; would add `@shikijs/twoslash` + Twoslash CSS/popups)
+- [x] F9. Removed unreferenced emitted fonts by lazy-loading `AppDevtools` only when `import.meta.env.DEV` (clean `.output` verified no `Inter-latin`/`BricolageGrotesque`)
+
+### Existing repo follow-ups still open
+
+- [ ] R1. Dependency audit follow-up (`pnpm audit --prod`: 2 critical, 13 high, 5 moderate, 2 low)
+- [ ] R2. Real-phone check (safe areas in standalone Safari, tap/highlight feel, status bar colour) via Tailscale `:6677`
+- [ ] R3. Confirm team permission to redistribute the Bangkit model weights (AritmaPlay repos have no LICENSE)
 
 ## DONE
 
@@ -26,5 +65,5 @@ Branch: `chore/project-cleanup` — repo cleanup, skill bootstrap, public-safety
 - [x] CI: pnpm cache, typecheck, tests, production build; public-safety moved to local pre-commit
 - [x] Global skill bootstrap: required manifest + `npx skills` install/check workflow
 - [x] Local Git hooks: staged public-safety scan, repo-rules checks, co-author trailer guard
-- [x] Cleanup committed in logical commits on `chore/project-cleanup`
+- [x] Cleanup committed in logical commits on `chore/project-cleanup` (merged into `main` before this branch)
 - [x] Preview workflow recorded on Tailscale `:6677` (never `:6666`)
