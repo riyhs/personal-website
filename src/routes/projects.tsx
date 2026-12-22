@@ -12,12 +12,12 @@ export const Route = createFileRoute('/projects')({
       {
         name: 'description',
         content:
-          'Selected projects by Riyaldi Hasan Setiawan (Riyaldi) including P!NGFEST platform, Bangkit ML Capstone, and NutriVision Android app.',
+          'Selected projects by Riyaldi Hasan Setiawan (Riyaldi): Taskbar Stats, Digital Attendance, Semhas Notifier, NutriVision, Bangkit ML Capstone, and P!NGFEST.',
       },
       {
         name: 'keywords',
         content:
-          'Riyaldi Hasan projects, Riyaldi projects, P!NGFEST, Bangkit, NutriVision, Android, Machine Learning, Web Development',
+          'Riyaldi Hasan projects, Riyaldi projects, Taskbar Stats, Digital Attendance, Semhas Notifier, P!NGFEST, Bangkit, NutriVision, Android, Machine Learning, Web Development',
       },
       { property: 'og:title', content: 'Projects by Riyaldi Hasan Setiawan' },
       {
@@ -53,7 +53,7 @@ function ProjectsPage() {
       <PageHeader
         label="Projects"
         title="Engineering Ideas into Reality"
-        lead="A curated selection of web, machine learning, and Android projects built from concept to deployed application."
+        lead="A curated selection of web, desktop, machine learning, and Android projects built from concept to deployed application."
       />
 
       <Section label={`${spotlightProjects.length} projects`}>

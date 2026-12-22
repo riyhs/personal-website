@@ -1,11 +1,17 @@
 import { Link, createFileRoute, notFound } from '@tanstack/react-router'
 import { ArrowLeft, ArrowUpRight } from 'lucide-react'
+import { Suspense, lazy } from 'react'
 import type { ReactNode } from 'react'
 
 import { DigitDemo } from '../components/DigitDemo'
 import { PageHeader } from '../components/PageHeader'
 import { cn } from '../lib/utils'
 import { projectShotTransition, spotlightProjects } from '../data/projects'
+
+// Each demo is its own chunk so a project page only downloads the one it renders
+const TaskbarDemo = lazy(() =>
+  import('../components/TaskbarDemo').then((module) => ({ default: module.TaskbarDemo })),
+)
 
 export const Route = createFileRoute('/projects_/$slug')({
   loader: ({ params }) => {
@@ -124,6 +130,18 @@ function ProjectDetailPage() {
         </div>
 
         {project.demo === 'digit' && <DigitDemo />}
+
+        {project.demo === 'taskbar' && (
+          <Suspense
+            fallback={
+              <section className="dashed-rule mt-14 min-h-[480px] pt-10">
+                <p className="mono-label">Loading demo…</p>
+              </section>
+            }
+          >
+            <TaskbarDemo />
+          </Suspense>
+        )}
 
         {project.highlights && (
           <section className="dashed-rule mt-14 pt-10">

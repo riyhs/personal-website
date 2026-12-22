@@ -10,7 +10,8 @@ import { TwitterIcon } from "../components/ui/TwitterIcon";
 import { cn } from "../lib/utils";
 import { formatShortDate } from "../lib/date";
 import { profile } from "../data/profile";
-import { projectShotTransition, spotlightProjects } from "../data/projects";
+import { featuredProjects, projectShotTransition } from "../data/projects";
+import type { Project } from "../data/projects";
 import { techStack } from "../data/stack";
 import { listPosts } from "../lib/posts";
 
@@ -125,7 +126,7 @@ export const Route = createFileRoute("/")({
   loader: () => {
     const posts = listPosts().slice(0, 2);
     return {
-      projects: spotlightProjects,
+      projects: featuredProjects,
       posts: posts.map((post) => ({
         slug: post.slug,
         frontmatter: post.frontmatter,
@@ -188,7 +189,7 @@ function HomePage() {
 
       <Section label="Selected work" link={{ to: "/projects", label: "All projects" }}>
         <ul className="divide-y divide-dashed divide-[rgb(var(--foreground)/0.12)]">
-          {projects.map((project: (typeof spotlightProjects)[number]) => (
+          {projects.map((project: Project) => (
             <li key={project.slug}>
               <Link
                 to="/projects/$slug"
