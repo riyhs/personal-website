@@ -562,3 +562,28 @@ Project descriptions stay plain and focused on the problem and what the app does
 
 ### Rule
 When a lazily loaded component's styles must be correct in the SSR/first paint, import its CSS from the main stylesheet; keep only the JS in the lazy chunk. For a fixed six-chip row inside a narrow panel, prefer an explicit 3-column grid over flex-wrap with growing chips so the last item never stretches alone.
+
+## 2026-12-22 Taskbar demo: hover-first panel and fixed stage
+
+### Issue
+The demo opened its panel by default and kept the panel in normal flow above the taskbar. Opening/closing changed the stage height by ~340px and pushed the page, so the mock did not behave like the real floating strip. There was also no cue to hover the closed taskbar.
+
+### Fix
+- Stage height is fixed (30rem desktop, 32rem mobile); the panel floats absolutely in a `.tbd-desk` area above the taskbar with a 0.75rem gap. Panel open/closed never changes stage or document height (measured 1280, 390, 320).
+- Default state is closed; hovering the strip opens after the configured delay, click pins, clicking a pinned strip closes it, Escape closes. The idle hint sits just above the taskbar with a downward cue and swaps to “Tap the taskbar” under `(hover: none)`.
+- Mobile stage height was set by the tallest case (Settings at Large text at 320px), not by the default tab, so the fixed frame fits every tab.
+
+### Rule
+When demoing an OS surface, keep the frame fixed and float transient panels above it; reveal-on-hover must never resize the page. Size the fixed frame against the tallest panel state at the narrowest supported width, not the default state.
+
+## 2026-12-22 Capturing a live project screenshot without republishing private names
+
+### Issue
+The Semhas Notifier live site is geo-blocked to Indonesia and its UI names the source faculty/system, which must not appear in this public repo's project copy. A normal screenshot would have reintroduced the names.
+
+### Fix
+- Captured the live page through an Indonesian HTTP proxy with Playwright, then changed only the offending text nodes in the DOM (subtitle source link, email-label parenthetical) before taking the card screenshot. The rest of the UI is the live layout.
+- Composed that card in a browser mock on a solid blue 1200×670 canvas and converted to WebP.
+
+### Rule
+For public project imagery, capture the real UI where possible, but sanitize private or disallowed copy in the DOM before capture rather than blurring or cropping it afterward; keep the real layout and styling intact.

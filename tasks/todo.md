@@ -13,6 +13,9 @@
 - [x] P4. Tests: `src/lib/taskbarDemo.test.ts` (sample tick, meters, pomodoro, pagination, clamping) + `src/data/projects.test.ts` (unique slugs, demo + thumbnail paths, featured subset)
 - [x] P5. Verify: `pnpm tsc --noEmit`, `pnpm test`, `pnpm build`, Playwright at 1280/390 across all five tabs + light/dark site theme + reduced motion; preview on `:6677`
 - [x] P6. Update `.agents/CONTEXT.md` + this file; confirm no stray root files
+- [x] P8. Taskbar demo follows the real strip: fixed stage height (30rem desktop / 32rem mobile), panel closed by default, opens on hover or tap with a hint above the taskbar; verified no stage/page layout shift at 1280/390/320 and all tabs fit at Large text
+- [x] P9. Semhas Notifier highlight replaced with a live-UI screenshot in a browser mock on solid blue (1200×670), captured through an Indonesian proxy; source-site names removed from the captured copy to keep the no-names rule
+- [ ] P10. Digital Attendance has no live URL; optional UI capture by running the stack locally if a screenshot-based cover is wanted
 - [ ] P7. Publish the Semhas hardening write-up as a blog post when the report arrives, then link it from the project description (user supplies the attack report)
 
 Merged to `main` and pushed — blog Shiki / SEO / MDX improvements + completion pass + R1 audit + R3 confirmation + Bangkit demo layout fix (preview `:6677` stopped; example template lives in Obsidian vault, not the repo)
