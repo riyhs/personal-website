@@ -28,15 +28,30 @@ afterEach(() => {
   delete document.documentElement.dataset.theme
 })
 
+function openPanel() {
+  const strip = screen.getByRole('button', { name: 'Taskbar Stats strip' })
+  if (strip.getAttribute('aria-expanded') !== 'true') {
+    fireEvent.click(strip)
+  }
+  return strip
+}
+
 function openTab(name: string) {
+  openPanel()
   fireEvent.click(screen.getByRole('tab', { name }))
 }
 
 describe('TaskbarDemo', () => {
-  it('opens on the Overview tab with the sample readings', () => {
+  it('starts closed with a hover hint and opens on the Overview tab', () => {
     renderDemo()
     const strip = screen.getByRole('button', { name: 'Taskbar Stats strip' })
+    expect(strip.getAttribute('aria-expanded')).toBe('false')
+    expect(screen.queryByRole('tabpanel')).toBeNull()
+    expect(screen.getByText('Hover the taskbar')).toBeTruthy()
+
+    fireEvent.click(strip)
     expect(strip.getAttribute('aria-expanded')).toBe('true')
+    expect(screen.queryByText('Hover the taskbar')).toBeNull()
     expect(screen.getByRole('tab', { name: 'Overview' }).getAttribute('aria-selected')).toBe('true')
 
     expect(screen.getAllByText('61%').length).toBe(2)
@@ -52,20 +67,42 @@ describe('TaskbarDemo', () => {
     expect(within(strip).getByText('↓ 3.3K')).toBeTruthy()
   })
 
-  it('toggles the panel from the strip', () => {
+  it('opens the panel on hover after the delay and closes it on leave', () => {
+    vi.useFakeTimers()
     renderDemo()
     const strip = screen.getByRole('button', { name: 'Taskbar Stats strip' })
-    fireEvent.click(strip)
+
+    fireEvent.pointerEnter(strip, { pointerType: 'mouse' })
     expect(screen.queryByRole('tabpanel')).toBeNull()
-    expect(strip.getAttribute('aria-expanded')).toBe('false')
+    act(() => {
+      vi.advanceTimersByTime(250)
+    })
+    expect(screen.getByRole('tabpanel')).toBeTruthy()
+    expect(strip.getAttribute('aria-expanded')).toBe('true')
+
+    fireEvent.pointerLeave(strip, { pointerType: 'mouse' })
+    act(() => {
+      vi.advanceTimersByTime(300)
+    })
+    expect(screen.queryByRole('tabpanel')).toBeNull()
+  })
+
+  it('toggles and pins the panel from the strip', () => {
+    renderDemo()
+    const strip = screen.getByRole('button', { name: 'Taskbar Stats strip' })
 
     fireEvent.click(strip)
     expect(screen.getByRole('tabpanel')).toBeTruthy()
     expect(strip.getAttribute('aria-expanded')).toBe('true')
+
+    fireEvent.click(strip)
+    expect(screen.queryByRole('tabpanel')).toBeNull()
+    expect(strip.getAttribute('aria-expanded')).toBe('false')
   })
 
   it('closes the panel with Escape and returns focus to the strip', () => {
     renderDemo()
+    openPanel()
     const pomodoroTab = screen.getByRole('tab', { name: 'Pomodoro' })
     pomodoroTab.focus()
     fireEvent.keyDown(pomodoroTab, { key: 'Escape' })
@@ -75,6 +112,7 @@ describe('TaskbarDemo', () => {
 
   it('switches tabs with the keyboard', () => {
     renderDemo()
+    openPanel()
     const overview = screen.getByRole('tab', { name: 'Overview' })
     overview.focus()
     fireEvent.keyDown(overview, { key: 'ArrowRight' })

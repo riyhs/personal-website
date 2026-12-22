@@ -862,8 +862,8 @@ export function TaskbarDemo() {
   const [appearance, setAppearance] = useState<TaskbarAppearance>(DEFAULT_APPEARANCE)
   const [sample, setSample] = useState<TaskbarSample>(INITIAL_TASKBAR_SAMPLE)
   const [tab, setTab] = useState<TabId>('overview')
-  const [panelOpen, setPanelOpen] = useState(true)
-  const [pinned, setPinned] = useState(true)
+  const [panelOpen, setPanelOpen] = useState(false)
+  const [pinned, setPinned] = useState(false)
   const [pomodoro, setPomodoro] = useState<PomodoroState>(createPomodoroState)
   const [todos, setTodos] = useState<TodoTask[]>(INITIAL_TODO_TASKS)
   const [todoPageIndex, setTodoPageIndex] = useState(0)
@@ -1068,9 +1068,9 @@ export function TaskbarDemo() {
       </div>
 
       <p className="mt-4 max-w-2xl text-[rgb(var(--reading-foreground))]">
-        A mock Windows taskbar driven by synthetic sensor data. Click the strip to open or close
-        the panel, hover it to peek, and try every tab: overview cards, Pomodoro timer, task
-        list, settings, and appearance controls all work in the page.
+        A mock Windows taskbar driven by synthetic sensor data. Hover (or tap) the strip to open the
+        panel, click to pin it, and try every tab: overview cards, Pomodoro timer, task list, settings,
+        and appearance controls all work in the page.
       </p>
 
       <div
@@ -1083,89 +1083,101 @@ export function TaskbarDemo() {
         onKeyDown={handleWrapperKeyDown}
       >
         <div className="tbd-stage" data-position={settings.position}>
-          {panelOpen && (
-            <div
-              ref={panelRef}
-              className="tbd-panel"
-              onPointerEnter={handlePanelEnter}
-              onPointerLeave={handlePanelLeave}
-            >
-              <div
-                className="tbd-panel-body"
-                id="tbd-panel"
-                role="tabpanel"
-                aria-labelledby={`tbd-tab-${tab}`}
-              >
-                {tab === 'overview' && <OverviewTab sample={sample} settings={settings} />}
-                {tab === 'pomodoro' && (
-                  <PomodoroTab
-                    pomodoro={pomodoro}
-                    onToggle={() => setPomodoro((previous) => pomodoroToggle(previous))}
-                    onReset={() => setPomodoro((previous) => pomodoroReset(previous))}
-                    onSkip={() => setPomodoro((previous) => pomodoroSkip(previous))}
-                    onSetFocus={(minutes) =>
-                      setPomodoro((previous) => pomodoroSetFocus(previous, minutes))
-                    }
-                    onSetBreak={(minutes) =>
-                      setPomodoro((previous) => pomodoroSetBreak(previous, minutes))
-                    }
-                  />
-                )}
-                {tab === 'todo' && (
-                  <TodoTab
-                    tasks={todos}
-                    pageIndex={todoPageIndex}
-                    onPageChange={setTodoPageIndex}
-                    onToggle={(id) => setTodos((previous) => todoToggle(previous, id))}
-                    onRemove={(id) => setTodos((previous) => todoRemove(previous, id))}
-                    onClearCompleted={() => setTodos((previous) => todoClearCompleted(previous))}
-                    onOpenDialog={() => setDialogOpen(true)}
-                    addButtonRef={addButtonRef}
-                    dialogOpen={dialogOpen}
-                    onAdd={handleAddTask}
-                    onCancelDialog={closeDialog}
-                  />
-                )}
-                {tab === 'settings' && (
-                  <SettingsTab
-                    settings={settings}
-                    onChange={updateSettings}
-                    onToggleWidget={toggleWidget}
-                    onToggleGpu={toggleGpu}
-                    onReset={resetDefaults}
-                  />
-                )}
-                {tab === 'appearance' && (
-                  <AppearanceTab appearance={appearance} onChange={updateAppearance} />
-                )}
+          <div className="tbd-desk">
+            {!panelOpen && (
+              <div className="tbd-hint">
+                <p className="tbd-hint-title">
+                  <span className="tbd-hint-hover">Hover the taskbar</span>
+                  <span className="tbd-hint-tap">Tap the taskbar</span>
+                </p>
+                <p className="tbd-hint-copy">to open the detail panel</p>
               </div>
+            )}
 
+            {panelOpen && (
               <div
-                className="tbd-tabs"
-                role="tablist"
-                aria-label="Taskbar Stats tabs"
-                onKeyDown={handleTabListKeyDown}
+                ref={panelRef}
+                className="tbd-panel"
+                onPointerEnter={handlePanelEnter}
+                onPointerLeave={handlePanelLeave}
               >
-                {TABS.map((item) => (
-                  <button
-                    key={item.id}
-                    id={`tbd-tab-${item.id}`}
-                    type="button"
-                    role="tab"
-                    className="tbd-tab"
-                    data-tab={item.id}
-                    aria-selected={tab === item.id}
-                    aria-controls="tbd-panel"
-                    tabIndex={tab === item.id ? 0 : -1}
-                    onClick={() => setTab(item.id)}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-                <span className="tbd-version">v0.2.2</span>
+                <div
+                  className="tbd-panel-body"
+                  id="tbd-panel"
+                  role="tabpanel"
+                  aria-labelledby={`tbd-tab-${tab}`}
+                >
+                  {tab === 'overview' && <OverviewTab sample={sample} settings={settings} />}
+                  {tab === 'pomodoro' && (
+                    <PomodoroTab
+                      pomodoro={pomodoro}
+                      onToggle={() => setPomodoro((previous) => pomodoroToggle(previous))}
+                      onReset={() => setPomodoro((previous) => pomodoroReset(previous))}
+                      onSkip={() => setPomodoro((previous) => pomodoroSkip(previous))}
+                      onSetFocus={(minutes) =>
+                        setPomodoro((previous) => pomodoroSetFocus(previous, minutes))
+                      }
+                      onSetBreak={(minutes) =>
+                        setPomodoro((previous) => pomodoroSetBreak(previous, minutes))
+                      }
+                    />
+                  )}
+                  {tab === 'todo' && (
+                    <TodoTab
+                      tasks={todos}
+                      pageIndex={todoPageIndex}
+                      onPageChange={setTodoPageIndex}
+                      onToggle={(id) => setTodos((previous) => todoToggle(previous, id))}
+                      onRemove={(id) => setTodos((previous) => todoRemove(previous, id))}
+                      onClearCompleted={() => setTodos((previous) => todoClearCompleted(previous))}
+                      onOpenDialog={() => setDialogOpen(true)}
+                      addButtonRef={addButtonRef}
+                      dialogOpen={dialogOpen}
+                      onAdd={handleAddTask}
+                      onCancelDialog={closeDialog}
+                    />
+                  )}
+                  {tab === 'settings' && (
+                    <SettingsTab
+                      settings={settings}
+                      onChange={updateSettings}
+                      onToggleWidget={toggleWidget}
+                      onToggleGpu={toggleGpu}
+                      onReset={resetDefaults}
+                    />
+                  )}
+                  {tab === 'appearance' && (
+                    <AppearanceTab appearance={appearance} onChange={updateAppearance} />
+                  )}
+                </div>
+
+                <div
+                  className="tbd-tabs"
+                  role="tablist"
+                  aria-label="Taskbar Stats tabs"
+                  onKeyDown={handleTabListKeyDown}
+                >
+                  {TABS.map((item) => (
+                    <button
+                      key={item.id}
+                      id={`tbd-tab-${item.id}`}
+                      type="button"
+                      role="tab"
+                      className="tbd-tab"
+                      data-tab={item.id}
+                      aria-selected={tab === item.id}
+                      aria-controls="tbd-panel"
+                      tabIndex={tab === item.id ? 0 : -1}
+                      onClick={() => setTab(item.id)}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                  <span className="tbd-version">v0.2.2</span>
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
 
           <div className="tbd-taskbar" data-position={settings.position}>
             <span className="tbd-start" aria-hidden="true">
@@ -1197,7 +1209,7 @@ export function TaskbarDemo() {
       </div>
 
       <p className="mono-label tbd-note text-[0.65rem]">
-        Sample sensor data · synthetic values · click the strip to open or close the panel
+        Sample sensor data · synthetic values · hover or tap to peek · click to pin · middle-click settings
       </p>
     </section>
   )

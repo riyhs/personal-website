@@ -111,9 +111,10 @@
 
 /* Stage: a mock desktop with the strip in a mock taskbar */
 .tbd-stage {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  height: 30rem;
   padding: 1.25rem 1.25rem 0;
   border: 1px solid rgb(var(--foreground) / 0.1);
   border-radius: 1rem;
@@ -131,11 +132,80 @@
   overflow: hidden;
 }
 
-.tbd-panel {
+.tbd-desk {
   position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* Idle prompt: the panel starts closed, like the real strip */
+.tbd-hint {
+  position: absolute;
+  right: 0;
+  bottom: 1.5rem;
+  left: 0;
   display: flex;
   flex-direction: column;
-  align-self: flex-start;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 1rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+.tbd-hint::before {
+  content: '';
+  width: 2rem;
+  height: 1px;
+  margin-bottom: 0.65rem;
+  background: var(--tbd-accent);
+  opacity: 0.75;
+}
+
+.tbd-hint::after {
+  content: '';
+  width: 0.42rem;
+  height: 0.42rem;
+  margin-top: 0.15rem;
+  border-right: 1px solid var(--tbd-accent);
+  border-bottom: 1px solid var(--tbd-accent);
+  opacity: 0.7;
+  transform: rotate(45deg);
+}
+
+.tbd-hint-title {
+  color: #f2f3f7;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.tbd-hint-copy {
+  color: rgb(255 255 255 / 0.5);
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.tbd-hint-tap {
+  display: none;
+}
+
+@media (hover: none) {
+  .tbd-hint-hover {
+    display: none;
+  }
+
+  .tbd-hint-tap {
+    display: inline;
+  }
+}
+
+.tbd-panel {
+  position: absolute;
+  bottom: 0.75rem;
+  left: 0;
+  display: flex;
+  flex-direction: column;
   width: 34.7em;
   max-width: 100%;
   font-family: var(--font-sans);
@@ -152,7 +222,8 @@
 }
 
 .tbd-stage[data-position='right'] .tbd-panel {
-  align-self: flex-end;
+  right: 0;
+  left: auto;
 }
 
 @keyframes tbd-panel-in {
@@ -992,12 +1063,14 @@
 
 @media (max-width: 560px) {
   .tbd-stage {
+    height: 32rem;
     padding: 0.75rem 0.75rem 0;
   }
 
   .tbd-panel {
-    align-self: stretch !important;
-    width: 100%;
+    right: 0;
+    left: 0;
+    width: auto;
     padding-bottom: 0;
   }
 
