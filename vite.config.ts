@@ -253,8 +253,13 @@ const config = defineConfig({
     ],
   },
   server: {
-    host: true
-  }
+    host: true,
+  },
+  preview: {
+    host: true,
+    // Tailscale previews use <machine>.<tailnet>.ts.net, which Vite blocks by default
+    allowedHosts: ['.ts.net'],
+  },
 })
 
 export default config
