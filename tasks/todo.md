@@ -5,7 +5,7 @@
 
 ## ACTIVE
 
-Branch: `feat/blog-shiki-seo` — blog Shiki / SEO / MDX improvements + completion pass (example template lives in Obsidian vault, not the repo)
+Branch: `feat/blog-shiki-seo` — blog Shiki / SEO / MDX improvements + completion pass + R1 audit + Bangkit demo layout fix (example template lives in Obsidian vault, not the repo)
 
 ### Shiki + code blocks
 
@@ -37,6 +37,8 @@ Branch: `feat/blog-shiki-seo` — blog Shiki / SEO / MDX improvements + completi
 - [x] 20. Desktop reading-column width: studied Medium (680px / 20px Source Serif Pro / 32px leading; ~72 chars) vs blog (608px / 20px Literata / 34px; ~61 chars); widened desktop-only at `lg` to 680px content (`max-w-[45rem]` wrapper, `42.5rem` prose/lead, matching PageHeader axis); measured ~66 CPL at 1024/1280/1440, mobile 390 and tablet 768 unchanged at 350/608
 - [x] 21. Moved the MDX example post + credited image out of the repo to Obsidian (`~/obsidian-vault/Hermes/Personal Website/Blog Post Template.md` + `example-code.webp`); updated tests to use real hello-world/synthetic fixtures; build now has 1 post, 3 tag pages, 11 sitemap routes, 78 tests
 
+- [x] 23. Bangkit ML demo: keep all 10 prediction bars mounted in every state; Clear resets values to 0.0% and re-zeroes bars instead of unmounting rows (desktop 1280 + mobile 390 section height/row positions stable)
+
 - [ ] 22. Review final preview on `:6677`, merge `feat/blog-shiki-seo` to `main`, then stop the preview server
 
 ### Tracked follow-ups (not blocking this pass)
@@ -54,9 +56,9 @@ Branch: `feat/blog-shiki-seo` — blog Shiki / SEO / MDX improvements + completi
 
 ### Existing repo follow-ups still open
 
-- [ ] R1. Dependency audit follow-up (`pnpm audit --prod`: 2 critical, 13 high, 5 moderate, 2 low)
+- [x] R1. Dependency audit follow-up: replaced 22 advisory findings with 15 bounded `pnpm-workspace.yaml` overrides + direct `rollup` devDependency (`^4.59.0`); `pnpm audit` and `pnpm audit --prod` both 0 vulnerabilities, `pnpm install --frozen-lockfile`/78 tests/build pass (Vite 8.4.5, Rollup 4.71.1)
 - [ ] R2. Real-phone check (safe areas in standalone Safari, tap/highlight feel, status bar colour) via Tailscale `:6677`
-- [ ] R3. Confirm team permission to redistribute the Bangkit model weights (AritmaPlay repos have no LICENSE)
+- [x] R3. Confirmed team permission to redistribute the Bangkit model weights (AritmaPlay repos have no LICENSE; explicit permission recorded, pinned weights remain bundled)
 
 ## DONE
 

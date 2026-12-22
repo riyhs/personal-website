@@ -530,3 +530,15 @@ After moving `src/content/blog/example.mdx` to the Obsidian vault, `pnpm test` f
 
 ### Rule
 When deleting/renaming files matched by `import.meta.glob` in Vitest, run `pnpm vitest --clearCache` if stale ENOENT errors appear. Keep repo tests on real published content + synthetic fixtures, never on a showcase post that can move out.
+
+## 2026-12-21 R1 audit overrides + stable DigitDemo probability bars
+
+### Issue
+`pnpm audit --fix` wrote 23 overlapping overrides into a new `pnpm-workspace.yaml`, several with no upper bound; install then pulled future majors (`js-yaml@5.6.1`, `semver@7.8.6`). Its `rollup` override also left the auto-installed peer at `4.53.3` (audit still high) because `rollup` was not a direct devDependency. Separately, `DigitDemo` conditionally mounted its 10 probability rows only after a prediction, so Clear unmounted them and shifted the page.
+
+### Fix
+- Consolidated to 15 bounded overrides (`<next major`) in `pnpm-workspace.yaml` and added `rollup: ^4.59.0` as a devDependency (resolved 4.71.1 with Vite 8.4.5). `pnpm install --frozen-lockfile`, `pnpm audit`, and `pnpm audit --prod` all pass with 0 vulnerabilities; 78/78 tests and `pnpm build` pass.
+- `DigitDemo` now renders all 10 rows from `ZERO_PROBABILITIES` in every state; Clear sets `probabilities` to null so existing rows tween to `scaleX(0)` and `0.0%` instead of unmounting. Chromium at 1280 and 390 confirmed 10 bars initial/predicted/cleared, sum ≈100% when predicted, identical section height and row y, 0 page errors.
+
+### Rule
+When using `pnpm audit --fix`, bound override outputs to the safe major (`<next`) and verify the resulting lockfile majors. Peer-only packages may need a direct devDependency to move. For repeated result rows, keep the row structure mounted and change values/styles instead of conditionally mounting, especially when a Clear action must not shift layout.

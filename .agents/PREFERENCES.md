@@ -20,3 +20,4 @@
 - Smooth scrolling: native CSS for in-page anchors only, disabled under `prefers-reduced-motion`; route/restoration scrolls stay instant.
 - Blog detail width: 350px mobile / 608px tablet, 680px content on desktop (`lg`+) at 20px Literata (~66 CPL); match Medium width but not its tighter leading or Source Serif.
 - Blog example/template lives in Obsidian at `~/obsidian-vault/Hermes/Personal Website/Blog Post Template.md` (with `example-code.webp`), not as a synthetic post in the repo.
+- Bangkit ML demo: all 10 prediction bars stay rendered in every state (initial, loading, predicted, cleared); Clear resets values to 0.0% instead of unmounting rows, so there is no component shift.
