@@ -5,6 +5,16 @@
 
 ## ACTIVE
 
+### Projects expansion (`feat/projects-expand`)
+
+- [x] P1. Thumbnails (1200×670 webp) in `public/img/projects/`: `TaskbarStats` (demo.gif frame with Overview + taskbar), `HerdrMods` (tool-rail `preview.png` crop), generated covers for `SemhasNotifier` and `DigitalAttendance`
+- [x] P2. Project data: add `featured` flag (home keeps existing three + Taskbar Stats; `/projects` lists all 7), add `taskbar-stats` (2026), `herdr-mods` (2026), `semhas-notifier` (2025), `digital-attendance` (2025); `llms.txt`/`index.md` follow from data
+- [x] P3. Taskbar Stats detail page + `TaskbarDemo` (lazy chunk): mock Windows taskbar strip, floating panel with Overview / Pomodoro / Todo / Settings / Appearance, live synthetic sensors, working Pomodoro, todo CRUD, widget/GPU/refresh/position toggles, theme/style/accent/text-size/strip-surface controls, hover-peek + click-pin, reduced-motion and a11y tab semantics
+- [x] P4. Tests: `src/lib/taskbarDemo.test.ts` (sample tick, meters, pomodoro, pagination, clamping) + `src/data/projects.test.ts` (unique slugs, demo + thumbnail paths, featured subset)
+- [x] P5. Verify: `pnpm tsc --noEmit`, `pnpm test`, `pnpm build`, Playwright at 1280/390 across all five tabs + light/dark site theme + reduced motion; preview on `:6677`
+- [x] P6. Update `.agents/CONTEXT.md` + this file; confirm no stray root files
+- [ ] P7. Publish the Semhas hardening write-up as a blog post when the report arrives, then link it from the project description (user supplies the attack report)
+
 Merged to `main` and pushed — blog Shiki / SEO / MDX improvements + completion pass + R1 audit + R3 confirmation + Bangkit demo layout fix (preview `:6677` stopped; example template lives in Obsidian vault, not the repo)
 
 ### Shiki + code blocks

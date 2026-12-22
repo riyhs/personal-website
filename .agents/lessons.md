@@ -542,3 +542,23 @@ When deleting/renaming files matched by `import.meta.glob` in Vitest, run `pnpm 
 
 ### Rule
 When using `pnpm audit --fix`, bound override outputs to the safe major (`<next`) and verify the resulting lockfile majors. Peer-only packages may need a direct devDependency to move. For repeated result rows, keep the row structure mounted and change values/styles instead of conditionally mounting, especially when a Clear action must not shift layout.
+
+## 2026-12-22 Projects expansion
+
+### Correction
+User asked to keep project copy simple and update the Semhas Notifier story without naming the faculty or university (no "Fatisda UNS"), and to keep the hardening/captcha blog link for later.
+
+### Rule
+Project descriptions stay plain and focused on the problem and what the app does; avoid campus names, faculty names, and internal system names (SILAT) in public project copy.
+
+## 2026-12-22 Taskbar demo CSS placement + mobile chip grid
+
+### Issue
+`TaskbarDemo` is a lazy route chunk. Its stylesheet was imported inside the component, which emitted a separate render-blocking `<link>` for that chunk, so the first paint of `/projects/taskbar-stats` showed an unthemed panel until the CSS arrived. On mobile at Large text, the six appearance themes wrapped 5 + 1 and the lone last chip stretched to full width.
+
+### Fix
+- Moved `import './TaskbarDemo.css'` to `src/styles.css`; demo rules now ship in the main CSS bundle already loaded by every page, while the component JS stays lazy. Strips/panels verified present in `index-*.css`.
+- Mobile-only `.tbd-theme-field .tbd-chips` uses `grid-template-columns: repeat(3, minmax(0,1fr))`; Style and Accent fields span the panel width (`grid-column: 1 / -1`). Normal and Large text both render 3×2 themes with no overflow.
+
+### Rule
+When a lazily loaded component's styles must be correct in the SSR/first paint, import its CSS from the main stylesheet; keep only the JS in the lazy chunk. For a fixed six-chip row inside a narrow panel, prefer an explicit 3-column grid over flex-wrap with growing chips so the last item never stretches alone.

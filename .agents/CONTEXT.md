@@ -5,19 +5,19 @@
 **Name:** personal-website | **Stack:** TanStack Start + React 19 + Tailwind v4 | **Repo:** riyaldi.dev
 
 ## State
-**Status:** Blog Shiki/SEO/MDX improvement pass, R1 dependency audit fixes, R3 permission confirmation, and Bangkit digit-demo stable-bars fix are merged into `main` and pushed to `origin/main`; preview stopped. MDX example lives in the Obsidian vault (not in repo).
-**Branch:** main (merged from feat/blog-shiki-seo) | **Repo:** personal-website
-**Last completed:** Shiki 4.6.1 code blocks + MDX components, SEO/RSS/OG/LLM discovery, tag pages + TOC + post navigation, unslop + even-px typography polish, desktop 680px reading column, smooth anchor scrolling, example-post move to Obsidian, R1 dependency audit cleanup, and DigitDemo always-mounted probability bars.
+**Status:** Projects expansion on `feat/projects-expand` ready for review: four new case studies (Taskbar Stats, Herdr Mods, Semhas Notifier, Digital Attendance) and a full interactive Taskbar Stats demo; not merged yet. Preview running on `:6677`.
+**Branch:** feat/projects-expand | **Repo:** personal-website
+**Last completed:** Taskbar Stats, Herdr Mods, Semhas Notifier, and Digital Attendance entries with generated 1200×670 thumbnails; full Taskbar Stats demo (five tabs, live synthetic sensors, Pomodoro/todo CRUD, settings + appearance); 32 new unit/component tests; production build and Playwright QA at 1280/390.
 - Callouts (`MdxCallout`): quiet neutral cards — `foreground/0.035` surface, `foreground/0.08` hairline border, 16px radius, `20px 24px` padding (`16px 20px` mobile), 32px vertical margin; 16px semantic icon inline with 16px/600 title, body 16px aligned to card padding; no left rule, no tint.
 - Code: `.mdx-content pre`/`pre code` 12px, line-height 1.6; inline code 16px in prose (14px inside callouts/tables), lighter pill; JetBrains Mono self-hosted; Copy button 32px × 64px min.
 - TOC: same quiet card as callouts, one column at all widths, mobile disclosure; related posts exclude adjacent posts; tag archives don't self-link the active tag.
 **Typography scale:** Even-px only on blog pages: 12 (meta/tags/code blocks/footer keys), 14 (TOC/figure caption/inline code in cards+tables), 16 (callouts/tables/inline code/UI body), 18 (mobile prose/lead), 20 (desktop prose/list titles), 24 (h3 + header wordmark), 32 (h2), 36/48 (h1 mobile/desktop). Computed audit on `/blog`, `/blog/hello-world`, `/blog/tag/coding` at 1280/390: unique sizes 12/14/16/18/20/24/32/36/48, no odd/fractional sizes remain.
-**Verified:** 78/78 Vitest tests (19 files), `pnpm tsc --noEmit`, clean `pnpm build` (1 blog post, 3 tag pages, 1 OG image, 11 sitemap routes, no Inter/Bricolage fonts in `.output/public/assets`). Preview `:6677` 200 for `/blog`, `/blog/hello-world`, `/blog/hello-world.md`, `/blog/tag/coding`, `/rss.xml`, `/llms.txt`, `/llms-full.txt`, `/sitemap.xml`, `/og/blog/hello-world.png`; removed `/blog/example` + `/og/blog/example.png` return 404. Chromium verified all blog widths at 390/768/1024/1280/1440, even font sizes, callout/TOC card metrics, code sizing, smooth/reduced scroll, 0 page errors. `pnpm audit --prod` and `pnpm audit` both 0 vulnerabilities; DigitDemo measured 10 bars across initial/predicted/clear at 1280/390 with identical section height/row y and 0 page errors.
+**Verified:** 110/110 Vitest tests (22 files; 32 new for the taskbar demo/data), `pnpm tsc --noEmit` clean, clean `pnpm build`. Playwright PASS on preview `:6677` at 1280×1000 and 390×844: SSR 200 for `/`, `/projects`, all 7 project pages, `/llms.txt`, `/index.md`, `/sitemap.xml`; home 4 project links, `/projects` 21 links; all five demo tabs with zero panel/strip overflow (including mobile Large text), light/dark/sand/AMOLED/blur/accent controls, hover peek → click pin → Escape focus return, site light + System theme, reduced motion; 0 page errors. `pnpm security:check` and `pnpm rules:check` pass.
 **Motion:** In-page anchor jumps (TOC/heading anchors) use native CSS smooth scrolling (`html { scroll-behavior: smooth }` inside `prefers-reduced-motion: no-preference`, `auto` under reduce). Router route changes and back/forward restoration use `scrollRestorationBehavior: 'instant'` so view transitions cross-fade without a viewport scroll. Previous/next post links are underline-only on hover (no background change, no rounded hover card).
 **Desktop width:** Blog detail column is 680px content from `lg` (1024px): wrapper `max-w-[40.5rem] lg:max-w-[45rem]`, `.mdx-content` and `.prose-lead` max `42.5rem` at `64rem+`, PageHeader narrow `40.5rem → 45rem`, horizontal padding 20px. Results: ~66 CPL with Literata 20px/34px desktop; mobile 390 = 350px / 18px, tablet 768 = 608px / 18px unchanged. Header, lead, TOC, callouts, code blocks, post nav all measured at 680px desktop, no horizontal overflow at 390/768/1024/1280/1440.
-**Preview:** stopped after merge to `main` (last PID 1545005, log `/tmp/riy-preview-6677.log`); port 6677 closed.
+**Preview:** running on `:6677` (PID 18541, log `/tmp/riy-preview-6677.log`) for review; stop after merge to `main`.
 **In progress:** —
-**Next:** Remaining tracked items: F7 Shiki 4.7.0 blocked until 2026-12-22 02:31 UTC; F8b Twoslash optional/deferred; R2 real-phone check open (needs physical device and a preview server). R1 and R3 are closed. Blog example/template lives at `~/obsidian-vault/Hermes/Personal Website/Blog Post Template.md` (+ `example-code.webp`).
+**Next:** Review the project preview, merge `feat/projects-expand` to `main` and push, then stop the preview. Tracked follow-ups: P7 Semhas hardening blog post + project link (needs the attack report); F7 Shiki 4.7.0 (blocked until 2026-12-22 02:31 UTC); F8b Twoslash optional/deferred; R2 real-phone check (needs a physical device and a preview server). Blog example/template lives at `~/obsidian-vault/Hermes/Personal Website/Blog Post Template.md` (+ `example-code.webp`).
 
 ## Blockers
 - F7 Shiki 4.7.0: published 2026-12-21 02:31 UTC, blocked by `.npmrc` `minimumReleaseAge: 1d` until 2026-12-22 02:31 UTC.
@@ -27,6 +27,7 @@
 |--------|------|--------|
 | main | ./ | production branch; merged blog completion pass + R1 audit + R3 confirmation + Bangkit demo layout fix, pushed to origin/main |
 | feat/blog-shiki-seo | ./ | merged into main and pushed; kept as historical branch |
+| feat/projects-expand | ./ | ready for review; adds 4 projects, thumbnails, Taskbar Stats demo + tests |
 
 ## Key decisions
 > Historical note: rows below about Motion/Framer or OpenCode describe removed stacks/workflows. Current animation is CSS + native view transitions, and OpenCode/WORKFLOW files were removed on 2026-12-21. Use the 2026-12-18 and 2026-12-21 entries.
@@ -131,6 +132,11 @@
 | 2026-12-21 | R3 closed: team confirmed permission to redistribute the Bangkit model weights | AritmaPlay repos have no LICENSE file; explicit team confirmation recorded and pinned weights remain bundled at `public/models/bangkit-digit-weights.bin` with sha256 in the manifest/script |
 | 2026-12-21 | DigitDemo prediction bars always mounted (10 rows, zero fallback before prediction/loading and after Clear) | Clear previously unmounted all 10 rows and shifted the page; keeping `ZERO_PROBABILITIES` rows mounted resets each value to 0.0% with `scaleX` tweening and identical section height/row y at 1280/390 |
 | 2026-12-21 | Merged `feat/blog-shiki-seo` into `main`, pushed `origin/main`, and stopped preview `:6677` | Task #22: verified audit 0/0, 78/78 tests, `tsc`, production build and live SEO/feed/OG routes before merge; fast-forward merge kept the logical commit history |
+| 2026-12-22 | Project catalogue expanded to 7 entries; `featured` flag drives home (4) while `/projects` lists all | Home stays focused; project/blog/sitemap/LLM routes read the same `spotlightProjects` source, so new entries propagate without page edits |
+| 2026-12-22 | Taskbar Stats demo is a lazy route chunk, but `TaskbarDemo.css` is imported from `src/styles.css` | Keeps ~100 KB of demo logic off every other page; putting the CSS import inside the lazy component produced a separate render-blocking stylesheet and a FOUC on first paint, while the main CSS bundle is already loaded |
+| 2026-12-22 | Satori-generated 1200×670 covers for Semhas Notifier and Digital Attendance | Those repos have no usable screenshots; typographic covers match the site's dashed-rule/mono-chip language instead of shipping broken or generic imagery |
+| 2026-12-22 | Mobile Taskbar demo: theme chips become a 3×2 grid, Style/Accent span the full panel width, strip hides start button/date and tightens cell padding | Six flex chips at Large text left a lone stretched "Sand" chip; two full-width appearance rows keep every control inside 390px with zero panel/strip overflow |
+| 2026-12-22 | 32 tests cover the pure demo engine + jsdom interactions (tabs, dialog, Pomodoro timers, settings/appearance, theme resolution) | Interaction bugs (focus return, fake-timer countdowns, duplicate strict-mode text) are cheaper to catch in jsdom than in browser QA |
 
 ---
-_Updated: 2026-12-21
+_Updated: 2026-12-22
