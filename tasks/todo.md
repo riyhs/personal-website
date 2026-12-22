@@ -5,7 +5,7 @@
 
 ## ACTIVE
 
-Branch: `feat/blog-shiki-seo` — blog Shiki / SEO / MDX improvements + completion pass + R1 audit + Bangkit demo layout fix (example template lives in Obsidian vault, not the repo)
+Merged to `main` and pushed — blog Shiki / SEO / MDX improvements + completion pass + R1 audit + R3 confirmation + Bangkit demo layout fix (preview `:6677` stopped; example template lives in Obsidian vault, not the repo)
 
 ### Shiki + code blocks
 
@@ -37,9 +37,8 @@ Branch: `feat/blog-shiki-seo` — blog Shiki / SEO / MDX improvements + completi
 - [x] 20. Desktop reading-column width: studied Medium (680px / 20px Source Serif Pro / 32px leading; ~72 chars) vs blog (608px / 20px Literata / 34px; ~61 chars); widened desktop-only at `lg` to 680px content (`max-w-[45rem]` wrapper, `42.5rem` prose/lead, matching PageHeader axis); measured ~66 CPL at 1024/1280/1440, mobile 390 and tablet 768 unchanged at 350/608
 - [x] 21. Moved the MDX example post + credited image out of the repo to Obsidian (`~/obsidian-vault/Hermes/Personal Website/Blog Post Template.md` + `example-code.webp`); updated tests to use real hello-world/synthetic fixtures; build now has 1 post, 3 tag pages, 11 sitemap routes, 78 tests
 
+- [x] 22. Reviewed final preview on `:6677`, merged `feat/blog-shiki-seo` to `main`, pushed `origin/main`, and stopped the preview server (PID 1545005; port 6677 closed)
 - [x] 23. Bangkit ML demo: keep all 10 prediction bars mounted in every state; Clear resets values to 0.0% and re-zeroes bars instead of unmounting rows (desktop 1280 + mobile 390 section height/row positions stable)
-
-- [ ] 22. Review final preview on `:6677`, merge `feat/blog-shiki-seo` to `main`, then stop the preview server
 
 ### Tracked follow-ups (not blocking this pass)
 

@@ -5,8 +5,8 @@
 **Name:** personal-website | **Stack:** TanStack Start + React 19 + Tailwind v4 | **Repo:** riyaldi.dev
 
 ## State
-**Status:** Blog Shiki/SEO/MDX improvement pass, R1 dependency audit fixes, R3 permission confirmation, and Bangkit digit-demo stable-bars fix are committed on `feat/blog-shiki-seo`; MDX example lives in the Obsidian vault (not in repo). Pending review/merge to `main`.
-**Branch:** feat/blog-shiki-seo | **Repo:** personal-website
+**Status:** Blog Shiki/SEO/MDX improvement pass, R1 dependency audit fixes, R3 permission confirmation, and Bangkit digit-demo stable-bars fix are merged into `main` and pushed to `origin/main`; preview stopped. MDX example lives in the Obsidian vault (not in repo).
+**Branch:** main (merged from feat/blog-shiki-seo) | **Repo:** personal-website
 **Last completed:** Shiki 4.6.1 code blocks + MDX components, SEO/RSS/OG/LLM discovery, tag pages + TOC + post navigation, unslop + even-px typography polish, desktop 680px reading column, smooth anchor scrolling, example-post move to Obsidian, R1 dependency audit cleanup, and DigitDemo always-mounted probability bars.
 - Callouts (`MdxCallout`): quiet neutral cards — `foreground/0.035` surface, `foreground/0.08` hairline border, 16px radius, `20px 24px` padding (`16px 20px` mobile), 32px vertical margin; 16px semantic icon inline with 16px/600 title, body 16px aligned to card padding; no left rule, no tint.
 - Code: `.mdx-content pre`/`pre code` 12px, line-height 1.6; inline code 16px in prose (14px inside callouts/tables), lighter pill; JetBrains Mono self-hosted; Copy button 32px × 64px min.
@@ -15,9 +15,9 @@
 **Verified:** 78/78 Vitest tests (19 files), `pnpm tsc --noEmit`, clean `pnpm build` (1 blog post, 3 tag pages, 1 OG image, 11 sitemap routes, no Inter/Bricolage fonts in `.output/public/assets`). Preview `:6677` 200 for `/blog`, `/blog/hello-world`, `/blog/hello-world.md`, `/blog/tag/coding`, `/rss.xml`, `/llms.txt`, `/llms-full.txt`, `/sitemap.xml`, `/og/blog/hello-world.png`; removed `/blog/example` + `/og/blog/example.png` return 404. Chromium verified all blog widths at 390/768/1024/1280/1440, even font sizes, callout/TOC card metrics, code sizing, smooth/reduced scroll, 0 page errors. `pnpm audit --prod` and `pnpm audit` both 0 vulnerabilities; DigitDemo measured 10 bars across initial/predicted/clear at 1280/390 with identical section height/row y and 0 page errors.
 **Motion:** In-page anchor jumps (TOC/heading anchors) use native CSS smooth scrolling (`html { scroll-behavior: smooth }` inside `prefers-reduced-motion: no-preference`, `auto` under reduce). Router route changes and back/forward restoration use `scrollRestorationBehavior: 'instant'` so view transitions cross-fade without a viewport scroll. Previous/next post links are underline-only on hover (no background change, no rounded hover card).
 **Desktop width:** Blog detail column is 680px content from `lg` (1024px): wrapper `max-w-[40.5rem] lg:max-w-[45rem]`, `.mdx-content` and `.prose-lead` max `42.5rem` at `64rem+`, PageHeader narrow `40.5rem → 45rem`, horizontal padding 20px. Results: ~66 CPL with Literata 20px/34px desktop; mobile 390 = 350px / 18px, tablet 768 = 608px / 18px unchanged. Header, lead, TOC, callouts, code blocks, post nav all measured at 680px desktop, no horizontal overflow at 390/768/1024/1280/1440.
-**Preview:** `http://<tailscale-host>:6677` (PID 1545005, log `/tmp/riy-preview-6677.log`; stop with `kill 1545005`).
+**Preview:** stopped after merge to `main` (last PID 1545005, log `/tmp/riy-preview-6677.log`); port 6677 closed.
 **In progress:** —
-**Next:** Review preview on `:6677` and merge `feat/blog-shiki-seo` to `main` (then stop preview `:6677`). Remaining tracked items: F7 Shiki 4.7.0 blocked until 2026-12-22 02:31 UTC; F8b Twoslash optional/deferred; R2 real-phone check open (needs physical device via Tailscale `:6677`). R1 and R3 are closed. Blog example/template lives at `~/obsidian-vault/Hermes/Personal Website/Blog Post Template.md` (+ `example-code.webp`).
+**Next:** Remaining tracked items: F7 Shiki 4.7.0 blocked until 2026-12-22 02:31 UTC; F8b Twoslash optional/deferred; R2 real-phone check open (needs physical device and a preview server). R1 and R3 are closed. Blog example/template lives at `~/obsidian-vault/Hermes/Personal Website/Blog Post Template.md` (+ `example-code.webp`).
 
 ## Blockers
 - F7 Shiki 4.7.0: published 2026-12-21 02:31 UTC, blocked by `.npmrc` `minimumReleaseAge: 1d` until 2026-12-22 02:31 UTC.
@@ -25,8 +25,8 @@
 ## Branches
 | Branch | Path | Status |
 |--------|------|--------|
-| main | ./ | base for blog branch |
-| feat/blog-shiki-seo | ./ | blog completion pass + R1 audit + Bangkit demo layout fix, committed in logical commits; pending merge |
+| main | ./ | production branch; merged blog completion pass + R1 audit + R3 confirmation + Bangkit demo layout fix, pushed to origin/main |
+| feat/blog-shiki-seo | ./ | merged into main and pushed; kept as historical branch |
 
 ## Key decisions
 > Historical note: rows below about Motion/Framer or OpenCode describe removed stacks/workflows. Current animation is CSS + native view transitions, and OpenCode/WORKFLOW files were removed on 2026-12-21. Use the 2026-12-18 and 2026-12-21 entries.
@@ -130,6 +130,7 @@
 | 2026-12-21 | R1 dependency audit closed with bounded `pnpm-workspace.yaml` overrides + direct `rollup` devDependency (`^4.59.0`) | `pnpm audit --fix` wrote 23 overlapping unbounded overrides and pulled majors like js-yaml 5/semver 7; consolidated to 15 `<next-major` overrides, and added rollup directly because the auto-installed peer stayed at 4.53.3. `pnpm audit` and `pnpm audit --prod` both report 0 vulnerabilities; Vite 8.4.5, Rollup 4.71.1, 78/78 tests, build pass |
 | 2026-12-21 | R3 closed: team confirmed permission to redistribute the Bangkit model weights | AritmaPlay repos have no LICENSE file; explicit team confirmation recorded and pinned weights remain bundled at `public/models/bangkit-digit-weights.bin` with sha256 in the manifest/script |
 | 2026-12-21 | DigitDemo prediction bars always mounted (10 rows, zero fallback before prediction/loading and after Clear) | Clear previously unmounted all 10 rows and shifted the page; keeping `ZERO_PROBABILITIES` rows mounted resets each value to 0.0% with `scaleX` tweening and identical section height/row y at 1280/390 |
+| 2026-12-21 | Merged `feat/blog-shiki-seo` into `main`, pushed `origin/main`, and stopped preview `:6677` | Task #22: verified audit 0/0, 78/78 tests, `tsc`, production build and live SEO/feed/OG routes before merge; fast-forward merge kept the logical commit history |
 
 ---
 _Updated: 2026-12-21
