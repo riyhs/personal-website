@@ -1059,8 +1059,9 @@ html:active-view-transition .site-header > div {
     rotate: 0deg;
   }
 
-  /* DigitDemo probability bars. scaleX keeps the fill on the compositor; @starting-style
-     makes the first mount grow from zero, and later predictions tween between values. */
+  /* DigitDemo probability bars. All ten rows stay mounted in every state, so clearing
+     or predicting only changes --probability; scaleX keeps the fill on the compositor,
+     the transition tweens between values, and @starting-style keeps the first paint at zero. */
   .probability-bar {
     transform: scaleX(var(--probability, 0));
     transform-origin: left;

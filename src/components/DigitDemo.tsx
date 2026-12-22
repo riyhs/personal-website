@@ -21,6 +21,9 @@ const STATUS_LABELS: Record<ModelStatus, string> = {
   error: 'Model unavailable',
 }
 
+// Keep all ten bars mounted in every state so clearing or loading never shifts the layout.
+const ZERO_PROBABILITIES = new Float32Array(10)
+
 function resetCanvas(canvas: HTMLCanvasElement, context: CanvasRenderingContext2D) {
   context.setTransform(1, 0, 0, 1, 0, 0)
   context.fillStyle = '#fff'
@@ -224,6 +227,7 @@ export function DigitDemo() {
     setProbabilities(null)
   }
 
+  const shownProbabilities = probabilities ?? ZERO_PROBABILITIES
   const topDigit = probabilities
     ? probabilities.indexOf(Math.max(...probabilities))
     : null
@@ -276,53 +280,45 @@ export function DigitDemo() {
             <p className="mono-label text-[0.65rem]">{statusLabel}</p>
           </div>
 
-          {probabilities ? (
-            <div className="mt-6 space-y-2">
-              {Array.from(probabilities).map((probability, digit) => (
-                <div
-                  key={digit}
-                  className="grid grid-cols-[1rem_minmax(0,1fr)_3.5rem] items-center gap-2"
+          <div className="mt-6 space-y-2">
+            {Array.from(shownProbabilities).map((probability, digit) => (
+              <div
+                key={digit}
+                className="grid grid-cols-[1rem_minmax(0,1fr)_3.5rem] items-center gap-2"
+              >
+                <span
+                  className={cn(
+                    'font-mono text-xs tabular-nums',
+                    digit === topDigit
+                      ? 'text-[rgb(var(--foreground))]'
+                      : 'text-[rgb(var(--foreground)/0.6)]',
+                  )}
                 >
-                  <span
-                    className={cn(
-                      'font-mono text-xs tabular-nums',
-                      digit === topDigit
-                        ? 'text-[rgb(var(--foreground))]'
-                        : 'text-[rgb(var(--foreground)/0.6)]',
-                    )}
-                  >
-                    {digit}
-                  </span>
+                  {digit}
+                </span>
+                <div
+                  aria-hidden="true"
+                  className="h-1.5 overflow-hidden rounded-full bg-[rgb(var(--foreground)/0.08)]"
+                >
                   <div
-                    aria-hidden="true"
-                    className="h-1.5 overflow-hidden rounded-full bg-[rgb(var(--foreground)/0.08)]"
-                  >
-                    <div
-                      className={cn(
-                        'probability-bar h-full rounded-full',
-                        digit === topDigit
-                          ? 'bg-[rgb(var(--grid-hover))]'
-                          : 'bg-[rgb(var(--foreground)/0.3)]',
-                      )}
-                      style={{ '--probability': probability } as CSSProperties}
-                    />
-                  </div>
-                  <span className="text-right font-mono text-xs tabular-nums text-[rgb(var(--foreground)/0.6)]">
-                    {(probability * 100).toFixed(1)}%
-                  </span>
+                    className={cn(
+                      'probability-bar h-full rounded-full',
+                      digit === topDigit
+                        ? 'bg-[rgb(var(--grid-hover))]'
+                        : 'bg-[rgb(var(--foreground)/0.3)]',
+                    )}
+                    style={{ '--probability': probability } as CSSProperties}
+                  />
                 </div>
-              ))}
-            </div>
-          ) : status !== 'error' ? (
-            <p className="mt-6 text-sm text-[rgb(var(--foreground)/0.6)]">
-              {status === 'loading'
-                ? 'Loading the 84 KB weight file…'
-                : 'Draw a digit to see the probabilities.'}
-            </p>
-          ) : null}
+                <span className="text-right font-mono text-xs tabular-nums text-[rgb(var(--foreground)/0.6)]">
+                  {(probability * 100).toFixed(1)}%
+                </span>
+              </div>
+            ))}
+          </div>
 
           {status === 'error' ? (
-            <div className="mt-6 rounded-xl border border-dashed border-[rgb(var(--foreground)/0.15)] p-4">
+            <div className="mt-4 rounded-xl border border-dashed border-[rgb(var(--foreground)/0.15)] p-4">
               <p className="text-sm text-[rgb(var(--foreground)/0.75)]">
                 {error ?? 'Could not load the model.'}
               </p>
@@ -336,11 +332,15 @@ export function DigitDemo() {
                 Retry
               </Button>
             </div>
-          ) : probabilities ? (
+          ) : (
             <p className="mt-4 text-sm text-[rgb(var(--foreground)/0.6)]">
-              Softmax over digits 0–9.
+              {status === 'loading'
+                ? 'Loading the 84 KB weight file…'
+                : probabilities
+                  ? 'Softmax over digits 0–9.'
+                  : 'Draw a digit to see the probabilities.'}
             </p>
-          ) : null}
+          )}
         </div>
       </div>
     </section>
