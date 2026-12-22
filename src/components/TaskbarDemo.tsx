@@ -1061,13 +1061,13 @@ export function TaskbarDemo() {
   const accentStyle = { '--tbd-accent': appearance.accent } as CSSProperties
 
   return (
-    <section className="dashed-rule mt-14 pt-10">
+    <section className="dashed-rule mt-16 pt-10">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 className="mono-label">Try the app</h2>
-        <span className="mono-label text-[0.65rem]">Runs in your browser</span>
+        <h2 className="text-2xl font-semibold tracking-tight">Try the app</h2>
+        <span className="text-sm text-[rgb(var(--foreground)/0.6)]">Runs in your browser</span>
       </div>
 
-      <p className="mt-4 max-w-2xl text-[rgb(var(--reading-foreground))]">
+      <p className="mt-3 text-base leading-relaxed text-[rgb(var(--reading-foreground))]">
         A mock Windows taskbar driven by synthetic sensor data. Hover (or tap) the strip to open the
         panel, click to pin it, and try every tab: overview cards, Pomodoro timer, task list, settings,
         and appearance controls all work in the page.
@@ -1208,8 +1208,8 @@ export function TaskbarDemo() {
         </div>
       </div>
 
-      <p className="mono-label tbd-note text-[0.65rem]">
-        Sample sensor data · synthetic values · hover or tap to peek · click to pin · middle-click settings
+      <p className="tbd-note text-xs text-[rgb(var(--foreground)/0.6)]">
+        Sample sensor data · hover or tap the strip to peek · click to pin · middle-click for settings
       </p>
     </section>
   )

@@ -587,3 +587,24 @@ The Semhas Notifier live site is geo-blocked to Indonesia and its UI names the s
 
 ### Rule
 For public project imagery, capture the real UI where possible, but sanitize private or disallowed copy in the DOM before capture rather than blurring or cropping it afterward; keep the real layout and styling intact.
+
+
+## 2026-12-22 Project detail pages needed a reading hierarchy
+
+### Issue
+Project pages opened with a large image before their summary, repeated year/platform in a mono eyebrow and a dashed 4-cell metadata table, and used mono uppercase section labels at 10.4–12px alongside 14/16/18/48px sans text. There was no clear reading order: title, metadata, summary, actions, demo, and highlights all competed, and links were underline text with no primary action.
+
+### Fix
+- Single vertical flow: breadcrumb → title → 18px summary → 1 primary + outline action buttons → compact inline meta row → hero visual → demo → Highlights (or Herdr mods). Every text block shares the left edge and max 42rem measure; images stretch to the 4xl column.
+- Removed all `.mono-label` chrome from the article and the dashed metadata grid. Page chrome is now Plus Jakarta Sans only at 14/16/18/20/24/48; mono inside the interactive demos is product material and stays.
+- Highlights became `{ title, text }` rows in a single column; added verified NutriVision and Bangkit facts from README/demo instead of leaving those pages thin.
+- Herdr Mods shows both full repo previews as `mods`, each with summary + details, followed by one shared install/license note.
+
+### Rule
+A project page should answer in order: what is it → why should I care → what can I do → what does it look like → what are the details. Avoid repeating metadata and keep chrome to one family; reserve the second family for the product UI itself.
+
+### Gotcha
+Tailwind v4 `@theme` overrides `text-lg` (25.9px) and `text-xl` (41.9px) in this repo. Use `text-[1.125rem]` for an 18px summary and `text-[1.25rem]` for a 20px subsection heading; `text-2xl` is the normal 24px.
+
+### Follow-up
+Keep one content width: the meta divider and all text blocks use the same 4xl column as images (856px desktop / 350px mobile). A narrower text measure is only worth it if reading line length is a bigger problem than the broken right edge; the user chose full width here, so do not add inner max-widths back on project detail pages.

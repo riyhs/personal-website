@@ -234,13 +234,13 @@ export function DigitDemo() {
   const statusLabel = STATUS_LABELS[status]
 
   return (
-    <section ref={sectionRef} className="dashed-rule mt-14 pt-10">
+    <section ref={sectionRef} className="dashed-rule mt-16 pt-10">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 className="mono-label">Try the model</h2>
-        <span className="mono-label text-[0.65rem]">Runs in your browser</span>
+        <h2 className="text-2xl font-semibold tracking-tight">Try the model</h2>
+        <span className="text-sm text-[rgb(var(--foreground)/0.6)]">Runs in your browser</span>
       </div>
 
-      <p className="mt-4 max-w-2xl text-[rgb(var(--reading-foreground))]">
+      <p className="mt-3 text-base leading-relaxed text-[rgb(var(--reading-foreground))]">
         Draw a digit 0–9. The capstone CNN runs on the same 20,954 weights here,
         with no API call and no upload. The saved model scored 97.89% on the
         capstone test split.
@@ -259,7 +259,7 @@ export function DigitDemo() {
             onPointerCancel={handlePointerCancel}
           />
           <div className="mt-3 flex items-center justify-between gap-3">
-            <p className="mono-label text-[0.65rem]">Mouse, pen, or finger</p>
+            <p className="text-xs text-[rgb(var(--foreground)/0.6)]">Mouse, pen, or finger</p>
             <Button type="button" variant="outline" size="sm" onClick={clear}>
               Clear
             </Button>
@@ -269,7 +269,7 @@ export function DigitDemo() {
         <div>
           <div className="flex items-baseline justify-between gap-4">
             <div>
-              <p className="mono-label">Prediction</p>
+              <p className="text-sm text-[rgb(var(--foreground)/0.6)]">Prediction</p>
               <p
                 className="mt-2 text-5xl font-semibold leading-none tabular-nums"
                 aria-live="polite"
@@ -277,7 +277,7 @@ export function DigitDemo() {
                 {topDigit ?? '–'}
               </p>
             </div>
-            <p className="mono-label text-[0.65rem]">{statusLabel}</p>
+            <p className="whitespace-nowrap text-xs text-[rgb(var(--foreground)/0.6)]">{statusLabel}</p>
           </div>
 
           <div className="mt-6 space-y-2">

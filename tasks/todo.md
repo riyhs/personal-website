@@ -15,6 +15,9 @@
 - [x] P6. Update `.agents/CONTEXT.md` + this file; confirm no stray root files
 - [x] P8. Taskbar demo follows the real strip: fixed stage height (30rem desktop / 32rem mobile), panel closed by default, opens on hover or tap with a hint above the taskbar; verified no stage/page layout shift at 1280/390/320 and all tabs fit at Large text
 - [x] P9. Semhas Notifier highlight replaced with a live-UI screenshot in a browser mock on solid blue (1200×670), captured through an Indonesian proxy; source-site names removed from the captured copy to keep the no-names rule
+- [x] P11. Project detail page UX pass: single-column reading flow (breadcrumb → title → summary → action buttons → compact meta → hero → details/demo); removed the mono-label chrome and dashed metadata grid, reduced page type to Plus Jakarta Sans 14/16/18/20/24/48, turned highlights into title + text rows, added verified highlights for NutriVision and Bangkit, and aligned demo section chrome with the page; meta divider and all text/copy blocks now share the full 4xl content width
+- [x] P12. Herdr Mods detail page shows both repos' full preview images (1600×1000 WebP) on one page, each with a summary and four explained details, plus a shared install and license note
+- [ ] P13. Optional: replace the Herdr Mods card thumbnail (currently tool-rail only) with a two-mod composite for home and `/projects`
 - [ ] P10. Digital Attendance has no live URL; optional UI capture by running the stack locally if a screenshot-based cover is wanted
 - [ ] P7. Publish the Semhas hardening write-up as a blog post when the report arrives, then link it from the project description (user supplies the attack report)
 

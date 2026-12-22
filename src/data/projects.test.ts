@@ -22,7 +22,33 @@ describe('project catalogue', () => {
       for (const link of project.links) {
         expect(link.href.startsWith('https://')).toBe(true)
       }
+      for (const highlight of project.highlights ?? []) {
+        expect(highlight.title.trim().length).toBeGreaterThan(0)
+        expect(highlight.text.trim().length).toBeGreaterThan(0)
+      }
+      for (const mod of project.mods ?? []) {
+        expect(mod.name.trim().length).toBeGreaterThan(0)
+        expect(mod.summary.trim().length).toBeGreaterThan(0)
+        expect(mod.image.startsWith('/img/projects/')).toBe(true)
+        expect(existsSync(join(process.cwd(), 'public', mod.image))).toBe(true)
+        expect(mod.imageAlt.trim().length).toBeGreaterThan(0)
+        expect(mod.details.length).toBeGreaterThan(0)
+        for (const detail of mod.details) {
+          expect(detail.title.trim().length).toBeGreaterThan(0)
+          expect(detail.text.trim().length).toBeGreaterThan(0)
+        }
+      }
+      expect((project.highlights?.length ?? 0) + (project.mods?.length ?? 0)).toBeGreaterThan(0)
     }
+  })
+
+  it('shows both Herdr mods with their own preview images', () => {
+    const herdr = spotlightProjects.find((project) => project.slug === 'herdr-mods')
+    expect(herdr?.mods?.map((mod) => mod.name)).toEqual(['Bottom bar stats', 'Tool rail'])
+    expect(herdr?.mods?.map((mod) => mod.image)).toEqual([
+      '/img/projects/herdr-bottom-bar-stats.webp',
+      '/img/projects/herdr-tool-rail.webp',
+    ])
   })
 
   it('only references known demo components', () => {
