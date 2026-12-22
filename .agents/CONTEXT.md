@@ -5,9 +5,9 @@
 **Name:** personal-website | **Stack:** TanStack Start + React 19 + Tailwind v4 | **Repo:** riyaldi.dev
 
 ## State
-**Status:** Projects expansion on `feat/projects-expand` ready for review: four new case studies (Taskbar Stats, Herdr Mods, Semhas Notifier, Digital Attendance), a full interactive Taskbar Stats demo, and a project-detail UX pass with both Herdr mod previews; not merged yet. Preview running on `:6677`.
-**Branch:** feat/projects-expand | **Repo:** personal-website
-**Last completed:** Project detail page UX pass across all 7 entries: breadcrumb → title → summary → action buttons → compact meta → visual → details/demo; single-column reading flow, sans-only chrome, highlights as title + text rows, verified NutriVision and Bangkit details. Herdr Mods now shows both repos' full preview images and explains each mod on one page (`herdr-bottom-bar-stats.webp`, `herdr-tool-rail.webp`). Taskbar demo fixed stage, closed-by-default hover/tap panel, Semhas live-UI highlight unchanged.
+**Status:** Projects expansion merged to `main` and pushed: four new case studies (Taskbar Stats, Herdr Mods, Semhas Notifier, Digital Attendance), a full interactive Taskbar Stats demo, a project-detail UX pass with both Herdr mod previews, and the Docker workspace-overrides fix. Preview stopped.
+**Branch:** main | **Repo:** personal-website
+**Last completed:** Project detail page UX pass across all 7 entries: breadcrumb → title → summary → action buttons → compact meta → visual → details/demo; single-column reading flow, sans-only chrome, highlights as title + text rows, verified NutriVision and Bangkit details. Herdr Mods now shows both repos' full preview images and explains each mod on one page (`herdr-bottom-bar-stats.webp`, `herdr-tool-rail.webp`). Taskbar demo fixed stage, closed-by-default hover/tap panel, Semhas live-UI highlight unchanged. Docker image build fixed by copying `pnpm-workspace.yaml` into both stages, and verified with a local image build + container smoke test.
 - Callouts (`MdxCallout`): quiet neutral cards — `foreground/0.035` surface, `foreground/0.08` hairline border, 16px radius, `20px 24px` padding (`16px 20px` mobile), 32px vertical margin; 16px semantic icon inline with 16px/600 title, body 16px aligned to card padding; no left rule, no tint.
 - Code: `.mdx-content pre`/`pre code` 12px, line-height 1.6; inline code 16px in prose (14px inside callouts/tables), lighter pill; JetBrains Mono self-hosted; Copy button 32px × 64px min.
 - TOC: same quiet card as callouts, one column at all widths, mobile disclosure; related posts exclude adjacent posts; tag archives don't self-link the active tag.
@@ -15,9 +15,9 @@
 **Verified:** 112/112 Vitest tests (22 files), `pnpm tsc --noEmit` clean, clean `pnpm build`. Playwright PASS on preview `:6677` at 320/390/768/1280: all 7 project pages have one h1, zero mono labels in article chrome, loaded images, external links, computed page type only Sans 14/16/18/20/24/48, no horizontal overflow; Herdr page has both mod images and both mod headings; Taskbar demo (hover/tap, pin, all tabs, themes, reduced motion) and existing route checks still pass; light theme checked visually on Taskbar and Herdr; 0 page errors. `pnpm security:check` and `pnpm rules:check` pass.
 **Motion:** In-page anchor jumps (TOC/heading anchors) use native CSS smooth scrolling (`html { scroll-behavior: smooth }` inside `prefers-reduced-motion: no-preference`, `auto` under reduce). Router route changes and back/forward restoration use `scrollRestorationBehavior: 'instant'` so view transitions cross-fade without a viewport scroll. Previous/next post links are underline-only on hover (no background change, no rounded hover card).
 **Desktop width:** Blog detail column is 680px content from `lg` (1024px): wrapper `max-w-[40.5rem] lg:max-w-[45rem]`, `.mdx-content` and `.prose-lead` max `42.5rem` at `64rem+`, PageHeader narrow `40.5rem → 45rem`, horizontal padding 20px. Results: ~66 CPL with Literata 20px/34px desktop; mobile 390 = 350px / 18px, tablet 768 = 608px / 18px unchanged. Header, lead, TOC, callouts, code blocks, post nav all measured at 680px desktop, no horizontal overflow at 390/768/1024/1280/1440.
-**Preview:** running on `:6677` (log `/tmp/riy-preview-6677.log`, rebuilt for project-detail pass) for review; `preview.allowedHosts` allows `.ts.net` for Tailscale. Stop after merge to `main`.
+**Preview:** stopped after merging `feat/projects-expand` to `main` (port 6677 closed).
 **In progress:** —
-**Next:** Review the project preview, merge `feat/projects-expand` to `main` and push, then stop the preview. Tracked follow-ups: P7 Semhas hardening blog post + project link (needs the attack report); F7 Shiki 4.7.0 (blocked until 2026-12-22 02:31 UTC); F8b Twoslash optional/deferred; R2 real-phone check (needs a physical device and a preview server). Blog example/template lives at `~/obsidian-vault/Hermes/Personal Website/Blog Post Template.md` (+ `example-code.webp`).
+**Next:** Tracked follow-ups: P13 optional Herdr two-mod card thumbnail; P10 optional Digital Attendance UI cover; P7 Semhas hardening blog post + project link (needs the attack report); F7 Shiki 4.7.0 (release window passed, upgrade pending); F8b Twoslash optional/deferred; R2 real-phone check (needs a physical device and a preview server). Blog example/template lives at `~/obsidian-vault/Hermes/Personal Website/Blog Post Template.md` (+ `example-code.webp`).
 
 ## Blockers
 - F7 Shiki 4.7.0: published 2026-12-21 02:31 UTC, blocked by `.npmrc` `minimumReleaseAge: 1d` until 2026-12-22 02:31 UTC.
@@ -25,9 +25,9 @@
 ## Branches
 | Branch | Path | Status |
 |--------|------|--------|
-| main | ./ | production branch; merged blog completion pass + R1 audit + R3 confirmation + Bangkit demo layout fix, pushed to origin/main |
+| main | ./ | production branch; includes projects expansion, Taskbar Stats demo, project-detail UX pass, Herdr previews and Docker fix, pushed to origin/main |
 | feat/blog-shiki-seo | ./ | merged into main and pushed; kept as historical branch |
-| feat/projects-expand | ./ | ready for review; adds 4 projects, thumbnails, Taskbar Stats demo + tests |
+| feat/projects-expand | ./ | merged into main and pushed; kept as historical branch |
 
 ## Key decisions
 > Historical note: rows below about Motion/Framer or OpenCode describe removed stacks/workflows. Current animation is CSS + native view transitions, and OpenCode/WORKFLOW files were removed on 2026-12-21. Use the 2026-12-18 and 2026-12-21 entries.

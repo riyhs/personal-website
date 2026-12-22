@@ -5,7 +5,7 @@
 
 ## ACTIVE
 
-### Projects expansion (`feat/projects-expand`)
+### Projects expansion (merged to `main`)
 
 - [x] P1. Thumbnails (1200×670 webp) in `public/img/projects/`: `TaskbarStats` (demo.gif frame with Overview + taskbar), `HerdrMods` (tool-rail `preview.png` crop), generated covers for `SemhasNotifier` and `DigitalAttendance`
 - [x] P2. Project data: add `featured` flag (home keeps existing three + Taskbar Stats; `/projects` lists all 7), add `taskbar-stats` (2026), `herdr-mods` (2026), `semhas-notifier` (2025), `digital-attendance` (2025); `llms.txt`/`index.md` follow from data
@@ -20,6 +20,8 @@
 - [ ] P13. Optional: replace the Herdr Mods card thumbnail (currently tool-rail only) with a two-mod composite for home and `/projects`
 - [ ] P10. Digital Attendance has no live URL; optional UI capture by running the stack locally if a screenshot-based cover is wanted
 - [ ] P7. Publish the Semhas hardening write-up as a blog post when the report arrives, then link it from the project description (user supplies the attack report)
+
+Merged to `main` and pushed — 7 project entries, Taskbar Stats demo, project-detail UX pass, Herdr double previews, Docker workspace-overrides fix (preview `:6677` stopped)
 
 Merged to `main` and pushed — blog Shiki / SEO / MDX improvements + completion pass + R1 audit + R3 confirmation + Bangkit demo layout fix (preview `:6677` stopped; example template lives in Obsidian vault, not the repo)
 
