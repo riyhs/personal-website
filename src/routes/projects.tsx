@@ -99,6 +99,15 @@ function ProjectsPage() {
                   >
                     Case study <ArrowRight size={14} aria-hidden="true" />
                   </Link>
+                  {project.writeup && (
+                    <Link
+                      to="/blog/$slug"
+                      params={{ slug: project.writeup.slug }}
+                      className="inline-flex items-center gap-1.5 text-[rgb(var(--foreground)/0.75)] transition-colors hover:text-[rgb(var(--foreground))]"
+                    >
+                      {project.writeup.label} <ArrowRight size={14} aria-hidden="true" />
+                    </Link>
+                  )}
                   {project.links.map((link) => (
                     <a
                       key={link.href}

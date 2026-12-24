@@ -6,6 +6,11 @@ export type ProjectLink = {
   primary?: boolean
 }
 
+export type ProjectWriteup = {
+  label: string
+  slug: string
+}
+
 export type ProjectHighlight = {
   title: string
   text: string
@@ -29,6 +34,7 @@ export type Project = {
   thumbnail: string
   stack: string[]
   links: ProjectLink[]
+  writeup?: ProjectWriteup
   highlights?: ProjectHighlight[]
   mods?: ProjectMod[]
   modsNote?: string
@@ -162,6 +168,7 @@ export const spotlightProjects: Project[] = [
       { label: 'Live site', href: 'https://semhas-notifier.riyaldi.dev', primary: true },
       { label: 'GitHub', href: 'https://github.com/riyhs/semhas-notifier' },
     ],
+    writeup: { label: 'Incident write-up', slug: 'semhas-notifier-incident' },
     highlights: [
       {
         title: 'Checks every hour',

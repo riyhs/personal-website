@@ -22,6 +22,13 @@ describe('project catalogue', () => {
       for (const link of project.links) {
         expect(link.href.startsWith('https://')).toBe(true)
       }
+      if (project.writeup) {
+        expect(project.writeup.label.trim().length).toBeGreaterThan(0)
+        expect(project.writeup.slug).toMatch(/^[a-z0-9-]+$/)
+        expect(
+          existsSync(join(process.cwd(), 'src/content/blog', `${project.writeup.slug}.mdx`)),
+        ).toBe(true)
+      }
       for (const highlight of project.highlights ?? []) {
         expect(highlight.title.trim().length).toBeGreaterThan(0)
         expect(highlight.text.trim().length).toBeGreaterThan(0)
@@ -58,6 +65,14 @@ describe('project catalogue', () => {
     }
     const taskbar = spotlightProjects.find((project) => project.slug === 'taskbar-stats')
     expect(taskbar?.demo).toBe('taskbar')
+  })
+
+  it('links Semhas Notifier to its incident write-up', () => {
+    const semhas = spotlightProjects.find((project) => project.slug === 'semhas-notifier')
+    expect(semhas?.writeup).toEqual({
+      label: 'Incident write-up',
+      slug: 'semhas-notifier-incident',
+    })
   })
 
   it('lists the new 2025-2026 work alongside the earlier projects', () => {

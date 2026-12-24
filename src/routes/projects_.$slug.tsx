@@ -1,5 +1,5 @@
 import { Link, createFileRoute, notFound } from '@tanstack/react-router'
-import { ArrowLeft, ArrowUpRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
 import { Suspense, lazy } from 'react'
 
 import { DigitDemo } from '../components/DigitDemo'
@@ -112,6 +112,19 @@ function ProjectDetailPage() {
                 </a>
               )
             })}
+            {project.writeup && (
+              <Link
+                to="/blog/$slug"
+                params={{ slug: project.writeup.slug }}
+                className={cn(
+                  getButtonClasses('outline', 'md'),
+                  'gap-1.5 px-4 py-2 text-sm',
+                )}
+              >
+                {project.writeup.label}
+                <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+            )}
           </div>
 
           <dl className="mt-8 flex flex-wrap gap-x-8 gap-y-2 border-t border-[rgb(var(--foreground)/0.1)] pt-5 text-sm">

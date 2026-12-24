@@ -5,9 +5,9 @@
 **Name:** personal-website | **Stack:** TanStack Start + React 19 + Tailwind v4 | **Repo:** riyaldi.dev
 
 ## State
-**Status:** Projects expansion merged to `main` and pushed: four new case studies (Taskbar Stats, Herdr Mods, Semhas Notifier, Digital Attendance), a full interactive Taskbar Stats demo, a project-detail UX pass with both Herdr mod previews, and the Docker workspace-overrides fix. Preview stopped.
+**Status:** Semhas Notifier incident blog post shipped at `/blog/semhas-notifier-incident` and linked from the Semhas Notifier project card + detail page; blog detail reading whitespace and numbered TOC rows polished. All merged to `main` and pushed. Preview stopped.
 **Branch:** main | **Repo:** personal-website
-**Last completed:** Project detail page UX pass across all 7 entries: breadcrumb → title → summary → action buttons → compact meta → visual → details/demo; single-column reading flow, sans-only chrome, highlights as title + text rows, verified NutriVision and Bangkit details. Herdr Mods now shows both repos' full preview images and explains each mod on one page (`herdr-bottom-bar-stats.webp`, `herdr-tool-rail.webp`). Taskbar demo fixed stage, closed-by-default hover/tap panel, Semhas live-UI highlight unchanged. Docker image build fixed by copying `pnpm-workspace.yaml` into both stages, and verified with a local image build + container smoke test.
+**Last completed:** P7: published the 27 Nov 2025 Semhas Notifier incident report as a 3,192-word MDX post with 7 redacted figures, 3 callouts and commit-table evidence; linked it from the Semhas project card and detail action row via optional `Project.writeup`; increased blog reading whitespace and restyled "On This Page" as a numbered hairline list with 45px+ mobile rows. Earlier: project detail UX pass, Herdr dual previews, Docker workspace-overrides fix.
 - Callouts (`MdxCallout`): quiet neutral cards — `foreground/0.035` surface, `foreground/0.08` hairline border, 16px radius, `20px 24px` padding (`16px 20px` mobile), 32px vertical margin; 16px semantic icon inline with 16px/600 title, body 16px aligned to card padding; no left rule, no tint.
 - Code: `.mdx-content pre`/`pre code` 12px, line-height 1.6; inline code 16px in prose (14px inside callouts/tables), lighter pill; JetBrains Mono self-hosted; Copy button 32px × 64px min.
 - TOC: same quiet card as callouts, one column at all widths, mobile disclosure; related posts exclude adjacent posts; tag archives don't self-link the active tag.
@@ -17,7 +17,7 @@
 **Desktop width:** Blog detail column is 680px content from `lg` (1024px): wrapper `max-w-[40.5rem] lg:max-w-[45rem]`, `.mdx-content` and `.prose-lead` max `42.5rem` at `64rem+`, PageHeader narrow `40.5rem → 45rem`, horizontal padding 20px. Results: ~66 CPL with Literata 20px/34px desktop; mobile 390 = 350px / 18px, tablet 768 = 608px / 18px unchanged. Header, lead, TOC, callouts, code blocks, post nav all measured at 680px desktop, no horizontal overflow at 390/768/1024/1280/1440.
 **Preview:** stopped after merging `feat/projects-expand` to `main` (port 6677 closed).
 **In progress:** —
-**Next:** Tracked follow-ups: P13 optional Herdr two-mod card thumbnail; P10 optional Digital Attendance UI cover; P7 Semhas hardening blog post + project link (needs the attack report); F7 Shiki 4.7.0 (release window passed, upgrade pending); F8b Twoslash optional/deferred; R2 real-phone check (needs a physical device and a preview server). Blog example/template lives at `~/obsidian-vault/Hermes/Personal Website/Blog Post Template.md` (+ `example-code.webp`).
+**Next:** Tracked follow-ups: P13 optional Herdr two-mod card thumbnail; P10 optional Digital Attendance UI cover; F7 Shiki 4.7.0 (release window passed, upgrade pending); F8b Twoslash optional/deferred; R2 real-phone check (needs a physical device and a preview server). Blog example/template lives at `~/obsidian-vault/Hermes/Personal Website/Blog Post Template.md` (+ `example-code.webp`).
 
 ## Blockers
 - F7 Shiki 4.7.0: published 2026-12-21 02:31 UTC, blocked by `.npmrc` `minimumReleaseAge: 1d` until 2026-12-22 02:31 UTC.
@@ -25,7 +25,9 @@
 ## Branches
 | Branch | Path | Status |
 |--------|------|--------|
-| main | ./ | production branch; includes projects expansion, Taskbar Stats demo, project-detail UX pass, Herdr previews and Docker fix, pushed to origin/main |
+| main | ./ | production branch; includes projects expansion, blog post + TOC/whitespace polish and Semhas write-up link, pushed to origin/main |
+| feat/semhas-writeup-link | ./ | P7 project-to-post link; merged into main and pushed |
+| feat/blog-semhas-incident | ./ | Semhas incident post + blog spacing/TOC commit; merged into main and pushed |
 | feat/blog-shiki-seo | ./ | merged into main and pushed; kept as historical branch |
 | feat/projects-expand | ./ | merged into main and pushed; kept as historical branch |
 
@@ -143,6 +145,8 @@
 | 2026-12-22 | Project detail template rewritten as a single-column editorial flow | Title, summary, action buttons, and a compact inline meta row move above the hero; sections are sans 24px headings with title+text rows; removed the mono-label chrome and dashed meta grid that fragmented eye flow and repeated platform/year. Based on Stripe/Linear customer-story hierarchy and GitHub README scanning patterns |
 | 2026-12-22 | Herdr Mods detail shows both full 1600×1000 previews instead of one hero thumbnail | Both repos only ship one preview image each; stacked single-column with a summary and four details per mod keeps one page and makes the two-repo relationship explicit. The card thumbnail remains tool-rail only (P13) |
 | 2026-12-22 | Project detail text and meta divider span the full 4xl content width | Removed `max-w-3xl` from the meta row and `max-w-[42rem]` from summaries, highlights, mod descriptions, notes, and demo intros so the divider under the actions, images, and text all measure 856px on desktop / 350px mobile |
+| 2026-12-24 | Blog detail: more vertical rhythm (48/64px block gaps, 80px header/card spacing) and TOC restyled as a numbered hairline list | User asked for more white space and for "On This Page" to read as a list; row padding gives 45px+ mobile targets while keeping the quiet single-column card |
+| 2026-12-24 | P7 links use optional `Project.writeup` + internal `<Link to="/blog/$slug">`, not `links` | `links` is https-only, opens new tabs and shows external icons; write-up is an internal same-tab route shown on both `/projects` and the Semhas detail action row |
 
 ---
-_Updated: 2026-12-22
+_Updated: 2026-12-24

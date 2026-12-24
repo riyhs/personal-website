@@ -19,7 +19,7 @@
 - [x] P12. Herdr Mods detail page shows both repos' full preview images (1600×1000 WebP) on one page, each with a summary and four explained details, plus a shared install and license note
 - [ ] P13. Optional: replace the Herdr Mods card thumbnail (currently tool-rail only) with a two-mod composite for home and `/projects`
 - [ ] P10. Digital Attendance has no live URL; optional UI capture by running the stack locally if a screenshot-based cover is wanted
-- [ ] P7. Publish the Semhas hardening write-up as a blog post when the report arrives, then link it from the project description (user supplies the attack report)
+- [x] P7. Published the Semhas hardening write-up at `/blog/semhas-notifier-incident` and linked it from the Semhas Notifier project card and detail page
 
 Merged to `main` and pushed — 7 project entries, Taskbar Stats demo, project-detail UX pass, Herdr double previews, Docker workspace-overrides fix (preview `:6677` stopped)
 
