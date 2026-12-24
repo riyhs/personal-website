@@ -1,0 +1,291 @@
+---
+title: "Someone filled my signup form with 245,440 fake student emails. Then the bots sent 1.15M requests"
+excerpt: "245,440 fake student emails filled my signup table and my email provider's free quota ran out. Then 1.15M requests hit the proxy in front of my site. What happened, the four commits I shipped in 58 minutes, and what I'd do before launching a public form."
+date: '2026-12-23'
+tags:
+  - security
+  - flask
+  - cloudflare
+  - incident-response
+---
+
+In my faculty, students need to attend 10 seminar hasil sessions before we are allowed to defend our own thesis. These are thesis-defense sessions where a student presents their thesis results. The schedule is posted on a campus website with no email alerts, no RSS feed, and no push notifications. If you want to catch a new slot, you refresh the page and hope you do not miss it.
+
+Semhas Notifier is the app I built to watch that schedule. "Semhas" is what my faculty calls those sessions. The app downloads the schedule page, reads the HTML table, compares it with the copy it saved last time, and emails subscribers when a new session appears.
+
+The setup is small. The backend is Python with Flask (a web framework), served by Gunicorn (a Python web server) in one worker process. Subscriber data lives in SQLite, a database stored in one file. The app runs in Docker on Dokploy, the dashboard I use to build and deploy the container and open a terminal into it. Email goes through Brevo, an email delivery service, over SMTP (the protocol used to hand mail to a provider). A Cloudflare free plan sits in front of the domain as a proxy and cache.
+
+Most of what I can date runs from 26 to 28 November 2025. I am writing this a year later from the screenshots and code history I kept.
+
+## Scraping one page, once an hour
+
+I am a computer science student, not a lawyer. I do not know if scraping this schedule page is formally allowed by campus rules or legal where I live. I am not giving legal advice. The page is viewable without logging in, the campus does not provide an email notification service, and I built this as a side project to solve a problem I had. The app does not bypass a login, attack the site, or collect anything that is not already shown on the schedule.
+
+I still do not know the legal answer, so I focused on keeping the load small. A request every second could hurt a small campus server. My scraper asks for the page once every 60 minutes. If the campus asked me to stop, I would stop.
+
+## The signup form that accepted anything
+
+The app had one public write action: a form asking for an email address. On the server, the route was:
+
+```python title="app.py" {5}
+@app.route("/", methods=["GET", "POST"])
+def index():
+    if request.method == "POST":
+        email = request.form.get("email")
+        if email:
+            if add_subscriber(email):
+                flash(
+                    "Berhasil berlangganan! Email notifikasi akan dikirimkan jika ada data baru.",
+                    "success",
+                )
+            else:
+                flash("Email ini sudah terdaftar.", "warning")
+        return redirect(url_for("index"))
+    return render_template("index.html")
+```
+
+The highlighted line was the only server-side check: any non-empty string passed. The HTML form had `type="email"`, which asks a browser to validate the format before submitting. A script does not use a browser; it sends an HTTP request directly. On the server, any non-empty string was accepted.
+
+`add_subscriber()` opened SQLite and inserted the value into a table whose email column was `PRIMARY KEY`. That prevents the exact same address from being stored twice. It does nothing about a script generating a new random address every second. The form had no limit on how many new strings could arrive.
+
+<Callout type="warning" title="A unique constraint is not a rate limit">
+
+`PRIMARY KEY` stops duplicates. It does not validate the email, limit requests, or protect your inbox and email quota from volume.
+
+</Callout>
+
+## The first spam wave
+
+From what I remember, the first wave of fake signups came before I changed the form label on 26 November 2025 at 11:08 WIB (Jakarta time, UTC+7). Back then the list had only a few subscribers, all friends I could ask to sign up again.
+
+I noticed because I checked the schedule page myself and saw a new session, but no email arrived for me. From what I remember, Brevo showed the free quota was exhausted and the sender was stuck on addresses from the spam wave. Most of those addresses were not real inboxes. I did not screenshot Brevo, so that part is from memory.
+
+I opened the terminal in Dokploy, queried SQLite, and saw the size of the table. I deleted every row except the student email addresses my friends use. Then I changed the form label to ask people to use their student email if possible. I thought it would help real students and make the list cleaner.
+
+The saved code change (`cc8db67`) only edited the page template label. It did not add a server-side email check. After that, the next wave of rows used addresses inside the student email domain. I do not know if the script read the label or just changed its pattern; the timing is a correlation, not proof.
+
+## The second wave, and the number 245,440
+
+After I deployed the label change I did not check SQLite right away. I looked at it now and then, and out of curiosity I ran a query through the Dokploy terminal. At 08:07 WIB on 27 November I had a screenshot showing the generated addresses. The photo I took at 13:13 WIB shows the query result:
+
+```sql
+sqlite> select count(*) from subscribers;
+245440
+```
+
+<Figure
+  src="/img/blog/semhas-sqlite-count.webp"
+  alt="Terminal output showing the SQLite query select count(*) from subscribers returning 245440"
+  width={1700}
+  height={207}
+  caption="A phone photo taken at 13:13 WIB on 27 November 2025, showing the query result: 245,440 rows in the subscribers table."
+/>
+
+The mailer made this worse. Whenever the scraper found new entries, it fetched every subscriber and sent an HTML and plain-text email to each one over a single SMTP connection:
+
+```python title="app.py" {8,12}
+subscribers = get_subscribers()
+if not subscribers:
+    return
+# ...
+with smtplib.SMTP(SMTP_SERVER, SMTP_PORT) as server:
+    server.starttls()
+    server.login(SMTP_USER, SMTP_PASSWORD)
+    for email_dest in subscribers:
+        try:
+            unsubscribe_link = generate_unsubscribe_link(email_dest)
+            # ... render HTML and plain text, set unsubscribe headers ...
+            server.send_message(msg)
+        except Exception as e:
+            logger.error(f"Gagal kirim ke {email_dest}: {e}")
+```
+
+With a handful of subscribers this is fine. With 245,440 addresses it floods your own email quota: the app tries to send a message to each fake address and uses up the provider's free limit. From what I remember, most of those messages failed because the addresses were fake, but the quota was gone.
+
+In the end I deleted all subscribers, including the friends I had kept the first time, and asked them to subscribe again.
+
+## The 58-minute fix
+
+I saw the 245,440 result in the photo around 13:13 WIB on 27 November, when I had a class to attend. I turned on Cloudflare's Under Attack Mode immediately after seeing the result while waiting for class to finish. Under Attack Mode shows a browser check to every visitor before they reach the site. The earliest challenge I can see in Cloudflare's sampled event log is at 16:21 WIB, so it was already active before my first code change.
+
+When class finished, I started the four commits. They went in between 17:41 and 18:39 WIB. In Git, a commit is a saved code change with a timestamp. These are the four:
+
+| Commit | Time (WIB) | What it changed |
+| --- | --- | --- |
+| `0c90192` | 27 Nov, 17:41 | Rate limiting, Cloudflare Turnstile, country check, scraper timeout tweak |
+| `fac40c4` | 27 Nov, 17:41 | Whitespace only: indentation changed from spaces to tabs |
+| `785f180` | 27 Nov, 17:54 | Python base image upgraded from 3.9 to 3.11 |
+| `d3ac00d` | 27 Nov, 18:39 | Server-side email format check and indentation cleanup |
+
+That is 58 minutes and 37 seconds from the first security commit to the email check. One of the four commits only changed spaces to tabs.
+
+The first commit added the rate limiter, Turnstile, and the country check. Flask-Limiter is a library that counts requests per visitor and blocks them after a limit. Turnstile is Cloudflare's CAPTCHA alternative (a CAPTCHA is the checkbox or puzzle websites use to tell humans from scripts): it puts a small browser challenge on the form and asks Cloudflare whether the submitted token is valid. The route also gained a check on the visitor's country using `CF-IPCountry`, one of the headers (extra pieces of request information) Cloudflare adds to every request that reaches my server.
+
+```python title="app.py" {14-19}
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
+
+def get_real_ip() -> str:
+    return request.headers.get("CF-Connecting-IP") or request.remote_addr or "127.0.0.1"
+
+limiter = Limiter(
+    key_func=get_real_ip,
+    app=app,
+    default_limits=["200 per day", "25 per hour"],
+    storage_uri="memory://",
+)
+
+@app.route("/", methods=["GET", "POST"])
+@limiter.limit("5 per hour", methods=["POST"])
+def index():
+    visitor_country = request.headers.get("CF-IPCountry")
+    if visitor_country and visitor_country != "ID":
+        logger.warning(f"BLOCKED ACCESS from {visitor_country}: {request.remote_addr}")
+        return "Access Denied: Only users from Indonesia are allowed.", 403
+```
+
+`ProxyFix` tells Flask to trust the visitor address and protocol that Cloudflare forwarded, instead of seeing Cloudflare's own address on every request. The limiter keys on `CF-Connecting-IP`, the header carrying the real visitor's IP address (the number identifying a computer on the internet), and sets default limits of 200 requests per day and 25 per hour per address. The signup POST route is capped at 5 requests per hour. Memory storage means counters live inside the process; that works here because the container runs one Gunicorn worker.
+
+The Turnstile verification happens before adding the address:
+
+```python title="app.py" {3}
+cf_token = request.form.get("cf-turnstile-response")
+
+if TURNSTILE_SECRET_KEY:
+    if not cf_token:
+        flash("Mohon selesaikan verifikasi anti-robot.", "warning")
+        return redirect(url_for("index"))
+
+    try:
+        verify_res = requests.post(
+            TURNSTILE_VERIFY_URL,
+            data={
+                "secret": TURNSTILE_SECRET_KEY,
+                "response": cf_token,
+                "remoteip": request.remote_addr,
+            },
+        ).json()
+
+        if not verify_res.get("success"):
+            flash(
+                "Verifikasi robot gagal. Silakan refresh dan coba lagi.",
+                "error",
+            )
+            return redirect(url_for("index"))
+    except Exception as e:
+        logger.error(f"Turnstile Error: {e}")
+        flash("Terjadi kesalahan sistem verifikasi.", "error")
+        return redirect(url_for("index"))
+```
+
+The highlighted check shows the part that is easy to miss: the whole verification block only runs if the secret key is configured. That key is an environment variable, a configuration value passed to the container from outside the code. If that variable is missing, the server silently skips Turnstile.
+
+The final commit added a server-side format check using a regular expression (regex), a text pattern that checks the shape of a string. This regex is not a proof that someone owns an email address; it only rejects strings that are not shaped like an email:
+
+```python title="app.py" {2}
+def is_valid_email(email):
+    pattern = r"^[\w\.-]+@[\w\.-]+\.\w+$"
+    return re.match(pattern, email) is not None
+```
+
+The same first commit also raised the scraper's request timeout from 20 to 30 seconds. That was maintenance for the scraper, not part of the security defense.
+
+<Callout type="note" title="What these commits still did not do">
+
+- The regex checks format, not ownership. A confirmation email or double opt-in (a link you click to prove the address is yours) would be needed to prove someone owns the address.
+- Flask-Limiter uses memory storage, so counters reset on restart and would not be shared across multiple workers.
+- Turnstile is skipped when its secret is unset, and the country check lets requests through when `CF-IPCountry` is missing. Both fail open if their configuration is wrong.
+- The repo still has no automated test suite, and the README was not updated with the new controls.
+
+</Callout>
+
+## Later that night: 1.15M requests
+
+I checked the Cloudflare dashboards while I was still working on the fixes. At 18:06 WIB, Security Overview showed 486.21k requests in the previous 24 hours, 109 mitigated by Cloudflare, and 0 active custom rules. At 18:18 WIB, HTTP Traffic showed 486.7k requests, 222 cached, 486.48k uncached, and 7 attacks blocked.
+
+<Figure
+  src="/img/blog/semhas-security-overview.webp"
+  alt="Cloudflare Security Overview at 18:06 WIB showing 486.21k total requests, 109 mitigated by Cloudflare, and 0 active custom rules"
+  width={1485}
+  height={850}
+  caption="Cloudflare Security Overview at 18:06 WIB on 27 November, before the evening wave: 486.21k requests in 24 hours, 109 mitigated, and 0 active custom rules."
+/>
+
+<Figure
+  src="/img/blog/semhas-http-before-wave.webp"
+  alt="Cloudflare HTTP Traffic at 18:18 WIB showing 486.7k total requests, 222 cached, 486.48k uncached, and a chart with peaks around 9 PM and 9 AM"
+  width={1485}
+  height={1330}
+  caption="Cloudflare HTTP Traffic at 18:18 WIB on 27 November: 486.7k requests, 222 cached, 486.48k uncached, and 7 attacks blocked."
+/>
+
+Those numbers were from before the evening wave. Between 20:00 and 21:00 WIB on 27 November, about an hour and a half after the last commit, the traffic graph went vertical. I saw it the next morning. Cloudflare recorded 1.14M cached requests in that single hour.
+
+The dashboard separates cached from uncached requests. Cloudflare sits between visitors and my server. When it can answer from its cache, it serves a saved copy from its own network, and my server (the origin) never sees the request. When it cannot, the request is uncached and is left for the origin, my Flask app. Cloudflare also counts requests that it flags as threats.
+
+<Figure
+  src="/img/blog/semhas-cloudflare-spike.webp"
+  alt="Cloudflare HTTP Traffic dashboard showing 1.15M total requests, 1.14M cached, 1.68k uncached, and a spike of 1.14M cached requests between 8 and 9 PM local time"
+  width={1080}
+  height={1980}
+  caption="Cloudflare HTTP Traffic on the morning of 28 November: 1.14M cached requests in the 8-9 PM Asia/Jakarta hour, inside a 24-hour total of 1.15M. The axis is labelled Time (local)."
+/>
+
+The 24-hour window ending on the morning of 28 November showed:
+
+- **1.15M total requests** in the 24-hour window, with **1.14M cached** and **1.68k uncached**.
+- **The 8-9 PM hour alone shows 1.14M cached requests** in the graph tooltip.
+- **99.62% were cached** on the 27-28 November overview, which rounds total data served and data cached to **7 GB** each.
+- **915.69k requests were counted as threats** in Cloudflare's older Security Analytics page; the chart's only series is labelled "Unclassified", so the dashboard does not show what rule or signature flagged them.
+- **1,143,071 requests came from the United States**, out of about 1.15M total. The source-device and OS cards from the same morning show **Desktop 1.14M** and **Unknown/Others OS 1.14M**.
+- **Two source IPs** accounted for nearly all of it: **606.48k** and **536.24k** requests. The 606.48k source resolved to Microsoft's AS8075 network; the 536.24k source appeared only in the source-IP table, with no separate ASN screenshot.
+
+<Figure
+  src="/img/blog/semhas-threats.webp"
+  alt="Cloudflare Security Analytics showing Total Threats 915.69k, Top Country US, Top Threat Type N/A, and an Unclassified threat graph spiking around 8-9 PM local time"
+  width={1080}
+  height={1900}
+  caption="Cloudflare Security Analytics on the morning of 28 November: 915.69k total threats, top country US, top threat type N/A, and an Unclassified graph with the same evening spike."
+/>
+
+<Figure
+  src="/img/blog/semhas-nov28-metrics.webp"
+  alt="Cloudflare zone overview for 27-28 November showing 142 unique visitors, 1.15M total requests, 99.62% cached, 7 GB total data served, and 7 GB data cached"
+  width={770}
+  height={680}
+  caption="Cloudflare zone overview at 12:50 WIB on 28 November: 142 unique visitors, 1.15M requests, 99.62% cached, 7 GB served, and 7 GB cached over 27-28 November."
+/>
+
+The cached versus uncached split mattered most. Of 1.15 million requests, 1.14M were cached and only 1.68k were uncached. The origin only handles uncached traffic, and these dashboards do not include an origin uptime chart, so I cannot prove the container never went down. What the numbers do show is that almost everything was answered at Cloudflare's edge.
+
+The next day at 12:50 WIB, the zone overview still showed Under Attack Mode active.
+
+<Figure
+  src="/img/blog/semhas-uam-active.webp"
+  alt="Cloudflare zone overview showing that Under Attack Mode is active"
+  width={755}
+  height={380}
+  caption="On 28 November at 12:50 WIB, Cloudflare's zone overview still showed Under Attack Mode active."
+/>
+
+Under Attack Mode did its job, but it also challenged me. In Cloudflare's event log, one of my own requests to my deployment subdomain from an Indonesian mobile IP received a Managed Challenge. From what I remember, I kept the security settings on for almost a week, until the traffic returned to normal, and then turned Under Attack Mode off. I do not remember the exact day it went off; the screenshots only prove it was still on at 12:50 WIB on 28 November.
+
+<Callout type="warning" title="What I cannot prove from these screenshots">
+
+I no longer have the request logs, so I do not know which path or HTTP method the 8-9 PM wave targeted. I have no Brevo screenshots or logs, so the quota-exhausted and bounce details come only from memory. Cloudflare's dashboards do not show an origin uptime chart either, so I cannot prove the Flask app never went down. The two source IPs (606.48k and 536.24k) account for nearly all the traffic, but only the first has an ASN screenshot showing Microsoft AS8075; the second appears only in the source-IP table. I cannot prove that the signup flood and the HTTP wave came from the same operator. The late signup wave and the HTTP wave happened on the same day, hours apart, and it is plausible that the same operator kept going after the form was fixed. "Same person" is a reasonable guess, not a fact the dashboard proves. I call the later wave "bots" because the traffic came mostly from the US, from two source IPs, and from desktop clients with an unknown OS, not because I know who ran it.
+
+</Callout>
+
+## What I'd ship before launching a public form
+
+If I built another public form tomorrow, I would ship these from the first commit instead of adding them after a bad day:
+
+- Validate the email address on the server, and if ownership matters, send a confirmation link before counting someone as subscribed. If a specific domain matters, check that too.
+- Add a CAPTCHA and a rate limit from day one. Make them fail closed: if a secret or header is missing, refuse the request instead of quietly skipping the check.
+- Send mail from a queue in batches, with a cap on the number of subscribers. Do not loop over every row and send one email per row in a synchronous request.
+- Match the rate limiter to the deployment. In-memory rate limiting is fine for one process, but multiple workers need shared storage such as Redis (an in-memory store multiple processes can share).
+- Set alerts for the email provider's quota and for big changes in cached versus uncached traffic. A warning when the Brevo quota was nearly gone would have caught the first wave earlier.
+- Keep a cleanup and backup plan, and add tests. Know which rows you can delete and how to restore real subscribers before the next feature.
+
+The hardening window was 58 minutes and 37 seconds. From what I remember, the cleanup took longer: I emptied the subscriber table twice, and the second time I deleted everyone and asked my friends to subscribe again. The app is still running on Dokploy, with the scraper set to check the schedule page once every hour. The signup form now has server-side validation, a CAPTCHA, a rate limit, and a country check behind it.
+
+If you want to see the project, it lives at [Semhas Notifier](/projects/semhas-notifier), and the [source is on GitHub](https://github.com/riyhs/semhas-notifier).
