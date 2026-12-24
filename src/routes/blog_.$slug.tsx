@@ -88,7 +88,7 @@ function BlogDetailPage() {
   const { previous, next, related } = getPostNavigation(listPosts(), post.slug)
 
   return (
-    <article className="pb-16">
+    <article className="pb-20 sm:pb-28">
       <PageHeader
         label={
           <>

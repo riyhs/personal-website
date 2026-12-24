@@ -29,13 +29,16 @@ export function TableOfContents({ headings }: { headings: TocHeading[] }) {
         />
       </button>
       <ol id="mdx-toc-list" className={cn('mdx-toc-list', !open && 'hidden sm:block')}>
-        {headings.map((heading) => (
+        {headings.map((heading, index) => (
           <li
             key={heading.id}
             className={heading.depth === 3 ? 'mdx-toc-depth-3' : undefined}
           >
             <a href={`#${heading.id}`} className="mdx-toc-link">
-              {heading.text}
+              <span className="mdx-toc-index" aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <span className="mdx-toc-text">{heading.text}</span>
             </a>
           </li>
         ))}

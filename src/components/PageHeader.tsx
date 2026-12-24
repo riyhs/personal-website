@@ -46,6 +46,7 @@ export function PageHeader({
         className={cn(
           'relative mx-auto w-full px-5 pt-16 pb-14 sm:pt-20',
           maxWidth,
+          narrow && 'pb-16 sm:pb-20',
           playEntrance && 'motion-safe:animate-fade-up motion-reduce:animate-fade-in',
         )}
       >
